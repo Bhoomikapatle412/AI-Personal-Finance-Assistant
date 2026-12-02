@@ -1,3 +1,4 @@
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -18,10 +19,12 @@ def register():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        # Validate required fields
         if not full_name or not email or not password:
             flash("All fields are required.", "error")
             return render_template("register.html")
 
+        # Check whether the email is already registered
         existing_user = User.query.filter_by(email=email).first()
 
         if existing_user:
@@ -31,6 +34,7 @@ def register():
             )
             return render_template("register.html")
 
+        # Create a new user
         user = User(
             full_name=full_name,
             email=email,
@@ -51,12 +55,15 @@ def register():
 
             return render_template("register.html")
 
+        # Automatically log in the newly registered user
+        login_user(user)
+
         flash(
-            "Account created successfully. You can now log in.",
+            "Account created successfully! Welcome to Money Journal.",
             "success"
         )
 
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("dashboard.dashboard"))
 
     return render_template("register.html")
 

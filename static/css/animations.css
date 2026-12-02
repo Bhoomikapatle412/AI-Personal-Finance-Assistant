@@ -1,0 +1,182 @@
+
+/* =========================================================
+   AI PERSONAL FINANCE ASSISTANT
+   Shared Animation System
+   ========================================================= */
+
+/* ---------- Page Entrance ---------- */
+
+.page-enter {
+    animation: pageEnter 550ms ease both;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- Staggered Card Entrance ---------- */
+
+.animate-card {
+    animation: cardEnter 600ms ease both;
+}
+
+.animate-card:nth-child(1) {
+    animation-delay: 80ms;
+}
+
+.animate-card:nth-child(2) {
+    animation-delay: 150ms;
+}
+
+.animate-card:nth-child(3) {
+    animation-delay: 220ms;
+}
+
+.animate-card:nth-child(4) {
+    animation-delay: 290ms;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- Subtle Floating ---------- */
+
+.float-animation {
+    animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* ---------- Soft Glow ---------- */
+
+.glow-animation {
+    animation: softGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes softGlow {
+    from {
+        box-shadow: 0 0 8px rgba(101, 214, 163, 0.08);
+    }
+
+    to {
+        box-shadow: 0 0 22px rgba(101, 214, 163, 0.24);
+    }
+}
+
+/* ---------- Button Interaction ---------- */
+
+.interactive-button {
+    transition:
+        transform 200ms ease,
+        box-shadow 200ms ease,
+        background-color 200ms ease;
+}
+
+.interactive-button:hover {
+    transform: translateY(-2px);
+}
+
+.interactive-button:active {
+    transform: scale(0.98);
+}
+
+/* ---------- Smooth Hover Cards ---------- */
+
+.hover-lift {
+    transition:
+        transform 250ms ease,
+        box-shadow 250ms ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(16, 28, 44, 0.09);
+}
+
+/* ---------- Loading Animation ---------- */
+
+.loading-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(22, 134, 106, 0.18);
+    border-top-color: #16866A;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Fade Transition ---------- */
+
+.fade-in {
+    animation: fadeIn 450ms ease both;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ---------- Animated Progress ---------- */
+
+.progress-animated .progress-bar {
+    animation: progressGrow 1s ease both;
+    transform-origin: left;
+}
+
+@keyframes progressGrow {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
