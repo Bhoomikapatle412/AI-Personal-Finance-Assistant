@@ -1,54 +1,295 @@
+
 {% extends "base.html" %}
+
+{% block title %}Create Account | Money Journal{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/auth.css') }}"
+>
+{% endblock %}
 
 {% block content %}
 
-<div class="auth-container">
+<main class="auth-layout">
 
-    <h1>Create Account</h1>
+    <!-- Left Branding Panel -->
+    <section class="auth-brand-panel">
 
-    <form method="POST">
+        <div class="auth-brand-content">
 
-        <div>
-            <label for="full_name">Full Name</label>
-            <input
-                type="text"
-                id="full_name"
-                name="full_name"
-                required
-            >
+            <a href="/" class="auth-logo">
+                <span class="auth-logo-mark">MJ</span>
+                <span>Money Journal</span>
+            </a>
+
+            <div class="auth-brand-message">
+
+                <span class="auth-eyebrow">
+                    A BETTER WAY TO MANAGE MONEY
+                </span>
+
+                <h1>
+                    Build better
+                    <span>money habits,</span>
+                    one day at a time.
+                </h1>
+
+                <p>
+                    Start your financial journey with a clearer
+                    picture of your spending. Keep your transactions
+                    organized and let AI help you understand your money.
+                </p>
+
+            </div>
+
+            <!-- Decorative Finance Card -->
+            <div class="auth-visual-card">
+
+                <div class="auth-visual-card-header">
+                    <span>YOUR FINANCES, SIMPLIFIED</span>
+                    <span class="auth-live-dot"></span>
+                </div>
+
+                <div class="auth-visual-label">
+                    Your financial overview
+                </div>
+
+                <div class="auth-visual-amount">
+                    ₹48,250.00
+                </div>
+
+                <div class="auth-visual-footer">
+                    <span>Monthly overview</span>
+                    <span class="auth-growth">+12.8%</span>
+                </div>
+
+                <div class="auth-visual-bars">
+                    <span style="height: 35%"></span>
+                    <span style="height: 55%"></span>
+                    <span style="height: 42%"></span>
+                    <span style="height: 75%"></span>
+                    <span style="height: 60%"></span>
+                    <span style="height: 90%"></span>
+                    <span style="height: 68%"></span>
+                </div>
+
+            </div>
+
         </div>
 
-        <div>
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                required
-            >
+        <div class="auth-brand-footer">
+            <span>Built for smarter financial habits.</span>
+            <span>AI-powered personal finance</span>
         </div>
 
-        <div>
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                required
-            >
+    </section>
+
+
+    <!-- Right Registration Panel -->
+    <section class="auth-form-panel">
+
+        <div class="auth-form-wrapper">
+
+            <a href="/" class="auth-mobile-brand">
+                <span class="auth-logo-mark">MJ</span>
+                <span>Money Journal</span>
+            </a>
+
+            <div class="auth-form-heading">
+
+                <span class="auth-eyebrow">
+                    GET STARTED
+                </span>
+
+                <h2>Create your account</h2>
+
+                <p>
+                    Set up your account and start managing your
+                    finances more confidently.
+                </p>
+
+            </div>
+
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div
+                            class="auth-alert auth-alert-{{ 'error' if category == 'error' else category }}"
+                            role="alert"
+                        >
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+
+            <form method="POST" class="auth-form">
+
+                <!-- Full Name -->
+                <div class="auth-form-group">
+
+                    <label for="full_name">Full name</label>
+
+                    <div class="auth-input-wrapper">
+
+                        <span class="auth-input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle
+                                    cx="12"
+                                    cy="8"
+                                    r="4"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                                <path
+                                    d="M4 21C4 16.8 7.2 14 12 14C16.8 14 20 16.8 20 21"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                        </span>
+
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Email -->
+                <div class="auth-form-group">
+
+                    <label for="email">Email address</label>
+
+                    <div class="auth-input-wrapper">
+
+                        <span class="auth-input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect
+                                    x="3"
+                                    y="5"
+                                    width="18"
+                                    height="14"
+                                    rx="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                                <path
+                                    d="M4 7L12 13L20 7"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                        </span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Password -->
+                <div class="auth-form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="auth-input-wrapper">
+
+                        <span class="auth-input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect
+                                    x="4"
+                                    y="10"
+                                    width="16"
+                                    height="11"
+                                    rx="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                                <path
+                                    d="M8 10V7a4 4 0 0 1 8 0v3"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                        </span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="auth-password-toggle"
+                            data-password-toggle="password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Submit -->
+                <button type="submit" class="auth-submit">
+                    Create Account
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+
+            <!-- Login Link -->
+            <div class="auth-bottom-text">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">
+                    Sign in
+                </a>
+            </div>
+
+            <div class="auth-security-note">
+                Your financial information stays private and secure.
+            </div>
+
         </div>
 
-        <button type="submit">
-            Create Account
-        </button>
+    </section>
 
-    </form>
-
-    <p>
-        Already have an account?
-        <a href="{{ url_for('auth.login') }}">Login</a>
-    </p>
-
-</div>
+</main>
 
 {% endblock %}

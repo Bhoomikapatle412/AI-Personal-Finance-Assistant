@@ -1,0 +1,314 @@
+
+/* =========================================================
+   AI PERSONAL FINANCE ASSISTANT
+   Global Design System
+   Theme: Midnight Navy + Emerald + Soft Ivory
+   ========================================================= */
+
+/* ---------- 1. Design Tokens ---------- */
+
+:root {
+    --color-primary: #101C2C;
+    --color-primary-light: #263B50;
+    --color-primary-soft: #E9EEF2;
+
+    --color-accent: #16866A;
+    --color-accent-dark: #116B54;
+    --color-accent-light: #65D6A3;
+    --color-accent-soft: #E5F5EE;
+
+    --color-background: #F4F3ED;
+    --color-surface: #FFFFFF;
+
+    --color-text: #202D3A;
+    --color-text-secondary: #788695;
+    --color-border: #E4E9E7;
+
+    --color-success: #16866A;
+    --color-warning: #E6A34B;
+    --color-danger: #DC716D;
+
+    --font-primary: 'Inter', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+
+    --shadow-sm: 0 2px 8px rgba(16, 28, 44, 0.04);
+    --shadow-md: 0 8px 24px rgba(16, 28, 44, 0.07);
+    --shadow-lg: 0 16px 40px rgba(16, 28, 44, 0.10);
+
+    --transition-fast: 180ms ease;
+    --transition-normal: 280ms ease;
+}
+
+/* ---------- 2. Global Reset ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-primary);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 3. Typography ---------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--color-primary);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+h2 {
+    font-size: 1.75rem;
+}
+
+h3 {
+    font-size: 1.35rem;
+}
+
+p {
+    color: var(--color-text-secondary);
+}
+
+a {
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--color-accent-dark);
+}
+
+/* ---------- 4. Buttons ---------- */
+
+.btn {
+    border-radius: var(--radius-md);
+    font-family: var(--font-primary);
+    font-weight: 600;
+    padding: 10px 20px;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.btn-primary,
+.btn-success {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background-color: var(--color-accent-dark);
+    border-color: var(--color-accent-dark);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22, 134, 106, 0.22);
+}
+
+.btn-outline-primary {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #FFFFFF;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* ---------- 5. Cards ---------- */
+
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition:
+        transform var(--transition-normal),
+        box-shadow var(--transition-normal);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--color-border);
+    padding: 18px 22px;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 22px;
+}
+
+/* ---------- 6. Form Elements ---------- */
+
+.form-label {
+    color: var(--color-primary);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-control,
+.form-select {
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: #FFFFFF;
+    color: var(--color-text);
+    font-family: var(--font-primary);
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(22, 134, 106, 0.10);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: #A6B0B9;
+}
+
+/* ---------- 7. Tables ---------- */
+
+.table {
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.table thead th {
+    color: var(--color-text-secondary);
+    background-color: #F8F9F7;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---------- 8. Alerts ---------- */
+
+.alert {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+}
+
+.alert-success {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-dark);
+}
+
+.alert-danger {
+    background-color: #FCECEB;
+    color: #A83D39;
+}
+
+.alert-warning {
+    background-color: #FFF4E2;
+    color: #94601C;
+}
+
+.alert-info {
+    background-color: #EAF1F8;
+    color: #345D82;
+}
+
+/* ---------- 9. Badges ---------- */
+
+.badge {
+    border-radius: 50px;
+    padding: 6px 10px;
+    font-weight: 600;
+}
+
+/* ---------- 10. Scrollbar ---------- */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C7D0D0;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-secondary);
+}
+
+/* ---------- 11. Selection ---------- */
+
+::selection {
+    background-color: var(--color-accent-light);
+    color: var(--color-primary);
+}
+
+/* ---------- 12. Responsive Typography ---------- */
+
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .card-body {
+        padding: 18px;
+    }
+
+    .btn {
+        padding: 9px 16px;
+    }
+}
