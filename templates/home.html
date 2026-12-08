@@ -1,86 +1,327 @@
+
 {% extends "base.html" %}
+
+{% block title %}Money Journal | Your Money, Better Understood{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
 
 {% block content %}
 
-<div class="home-container">
+<main class="landing-page">
 
-    <section class="hero-section">
+    <!-- HERO SECTION -->
+    <section class="landing-hero">
 
-        <h1>AI Personal Finance Assistant</h1>
+        <div class="hero-content">
 
-        <p>
-            Track your money effortlessly using AI.
-        </p>
+            <div class="hero-eyebrow">
+                <span class="eyebrow-dot"></span>
+                SMARTER PERSONAL FINANCE
+            </div>
 
-        <p>
-            Simply describe your transaction naturally,
-            and let AI organize it for you.
-        </p>
+            <h1>
+                Your money,<br>
+                <span>better understood.</span>
+            </h1>
 
-        <div class="hero-buttons">
+            <p class="hero-description">
+                Managing money shouldn't feel complicated.
+                Track expenses, understand spending habits, and
+                organize your finances with the help of AI.
+            </p>
 
-            <a
-                href="{{ url_for('auth.login') }}"
-                class="btn btn-primary"
-            >
-                Get Started
-            </a>
+            <div class="hero-actions">
 
-            <a
-                href="{{ url_for('auth.register') }}"
-                class="btn btn-secondary"
-            >
-                Create Account
-            </a>
+                <a href="{{ url_for('auth.register') }}"
+                   class="landing-btn landing-btn-primary">
+                    Get Started
+                    <span aria-hidden="true">→</span>
+                </a>
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="landing-btn landing-btn-secondary">
+                    Sign In
+                </a>
+
+            </div>
+
+            <div class="hero-note">
+                <span class="hero-note-icon">✓</span>
+                A simpler way to stay on top of your money.
+            </div>
+
+        </div>
+
+
+        <!-- DASHBOARD PREVIEW -->
+        <div class="hero-visual">
+
+            <div class="dashboard-preview">
+
+                <div class="preview-header">
+
+                    <div>
+                        <span class="preview-label">MONEY JOURNAL</span>
+                        <h3>Your Overview</h3>
+                    </div>
+
+                    <div class="preview-avatar">MJ</div>
+
+                </div>
+
+
+                <div class="preview-balance-card">
+
+                    <span class="preview-card-label">
+                        TOTAL BALANCE
+                    </span>
+
+                    <h2>₹48,250.00</h2>
+
+                    <div class="preview-balance-footer">
+                        <span>Illustrative dashboard preview</span>
+                        <span class="preview-growth">+12.8%</span>
+                    </div>
+
+                </div>
+
+
+                <div class="preview-stat-grid">
+
+                    <div class="preview-stat">
+                        <span class="stat-icon income-icon">↗</span>
+                        <span class="stat-label">Income</span>
+                        <strong>₹32,000</strong>
+                    </div>
+
+                    <div class="preview-stat">
+                        <span class="stat-icon expense-icon">↙</span>
+                        <span class="stat-label">Expenses</span>
+                        <strong>₹12,450</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="preview-transactions">
+
+                    <div class="preview-section-heading">
+                        <strong>Recent Transactions</strong>
+                        <span>Sample</span>
+                    </div>
+
+                    <div class="preview-transaction">
+                        <div class="transaction-symbol food-symbol">F</div>
+                        <div class="transaction-info">
+                            <strong>Food & Dining</strong>
+                            <span>Today · UPI</span>
+                        </div>
+                        <strong class="transaction-amount">−₹250</strong>
+                    </div>
+
+                    <div class="preview-transaction">
+                        <div class="transaction-symbol shopping-symbol">S</div>
+                        <div class="transaction-info">
+                            <strong>Shopping</strong>
+                            <span>Yesterday · UPI</span>
+                        </div>
+                        <strong class="transaction-amount">−₹899</strong>
+                    </div>
+
+                    <div class="preview-transaction">
+                        <div class="transaction-symbol income-symbol">I</div>
+                        <div class="transaction-info">
+                            <strong>Monthly Income</strong>
+                            <span>Yesterday · Bank</span>
+                        </div>
+                        <strong class="transaction-amount income-amount">
+                            +₹15,000
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="floating-note">
+                <span class="floating-note-icon">✦</span>
+                <div>
+                    <strong>AI-powered insights</strong>
+                    <span>Understand your spending</span>
+                </div>
+            </div>
 
         </div>
 
     </section>
 
 
-    <section class="features-section">
+    <!-- FEATURES SECTION -->
+    <section class="landing-features" id="features">
 
-        <h2>What You Can Do</h2>
+        <div class="section-heading">
 
-        <div class="features">
+            <span class="section-eyebrow">WHAT YOU CAN DO</span>
 
-            <div class="feature-card">
+            <h2>
+                Everything you need to<br>
+                <span>understand your money.</span>
+            </h2>
+
+            <p>
+                Spend less time managing numbers and more time
+                making informed financial decisions.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon ai-feature-icon">✦</div>
 
                 <h3>AI-Powered Transactions</h3>
 
                 <p>
-                    Enter transactions naturally, such as
-                    "dosa 60" or "Myntra shopping 421".
-                    Gemini automatically understands and
-                    categorizes them.
+                    Simply type transactions in natural language,
+                    such as "dosa 60" or "Myntra shopping 421".
+                    Let AI understand the details for you.
                 </p>
 
-            </div>
+                <span class="feature-link">
+                    Make entries naturally →
+                </span>
+
+            </article>
 
 
-            <div class="feature-card">
+            <article class="landing-feature-card">
+
+                <div class="feature-icon category-feature-icon">◎</div>
 
                 <h3>Smart Categorization</h3>
 
                 <p>
-                    Expenses such as dosa, chips, biryani
-                    and Swiggy orders can automatically be
-                    organized under Food.
+                    Automatically organize everyday expenses
+                    into meaningful categories and keep your
+                    financial records structured.
                 </p>
 
-            </div>
+                <span class="feature-link">
+                    Stay organized →
+                </span>
+
+            </article>
 
 
-            <div class="feature-card">
+            <article class="landing-feature-card">
+
+                <div class="feature-icon tracking-feature-icon">↗</div>
 
                 <h3>Track Your Spending</h3>
 
                 <p>
-                    Keep your transactions organized in one
-                    place and understand where your money
-                    goes.
+                    View your income, expenses, and transaction
+                    history in one place to understand where
+                    your money goes.
                 </p>
 
+                <span class="feature-link">
+                    Know your numbers →
+                </span>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="landing-how-it-works" id="how-it-works">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">SIMPLE BY DESIGN</span>
+
+            <h2>
+                Managing money,<br>
+                <span>made simpler.</span>
+            </h2>
+
+            <p>
+                Start organizing your finances in three simple steps.
+            </p>
+
+        </div>
+
+
+        <div class="steps-grid">
+
+            <article class="step-card">
+
+                <div class="step-number">01</div>
+
+                <h3>Enter naturally</h3>
+
+                <p>
+                    Describe your transaction in everyday language.
+                    For example: "Had dosa for ₹60".
+                </p>
+
+            </article>
+
+
+            <article class="step-card">
+
+                <div class="step-number">02</div>
+
+                <h3>Let AI understand</h3>
+
+                <p>
+                    AI identifies the amount, description,
+                    transaction type, and suggested category.
+                </p>
+
+            </article>
+
+
+            <article class="step-card">
+
+                <div class="step-number">03</div>
+
+                <h3>Review and save</h3>
+
+                <p>
+                    Check the details, confirm the transaction,
+                    and keep your financial records organized.
+                </p>
+
+            </article>
+
+        </div>
+
+
+        <div class="example-preview">
+
+            <div class="example-input">
+                <span class="example-label">YOUR INPUT</span>
+                <strong>"Dosa 60"</strong>
+            </div>
+
+            <div class="example-arrow">→</div>
+
+            <div class="example-result">
+                <span class="example-label">AI UNDERSTANDS</span>
+                <div class="example-tags">
+                    <span>Food</span>
+                    <span>₹60</span>
+                    <span>Expense</span>
+                </div>
             </div>
 
         </div>
@@ -88,49 +329,61 @@
     </section>
 
 
-    <section class="example-section">
+    <!-- FINAL CTA -->
+    <section class="landing-cta">
 
-        <h2>How It Works</h2>
+        <div class="cta-decoration cta-decoration-one"></div>
+        <div class="cta-decoration cta-decoration-two"></div>
 
-        <div class="example-flow">
+        <div class="cta-content">
 
-            <p>
-                <strong>You enter:</strong>
-                dosa 60
-            </p>
+            <span class="cta-eyebrow">A BETTER MONEY HABIT STARTS HERE</span>
 
-            <p>↓</p>
-
-            <p>
-                <strong>AI understands:</strong>
-                Food · ₹60 · Expense
-            </p>
-
-            <p>↓</p>
+            <h2>
+                Make every rupee<br>
+                count.
+            </h2>
 
             <p>
-                <strong>You confirm:</strong>
-                Transaction is added to your ledger.
+                Bring your finances together and start
+                understanding your money better.
             </p>
+
+            <a href="{{ url_for('auth.register') }}"
+               class="landing-btn landing-btn-cta">
+                Create Your Account
+                <span aria-hidden="true">→</span>
+            </a>
 
         </div>
 
     </section>
 
 
-    <section class="cta-section">
+    <!-- FOOTER -->
+    <footer class="landing-footer">
 
-        <h2>Ready to take control of your finances?</h2>
+        <div class="footer-brand">
+            <div class="footer-logo">MJ</div>
 
-        <a
-            href="{{ url_for('auth.register') }}"
-            class="btn btn-primary"
-        >
-            Create Your Account
-        </a>
+            <div>
+                <strong>Money Journal</strong>
+                <span>Your money, better understood.</span>
+            </div>
+        </div>
 
-    </section>
+        <div class="footer-links">
+            <a href="{{ url_for('auth.login') }}">Sign In</a>
+            <a href="{{ url_for('auth.register') }}">Create Account</a>
+            <a href="#features">Features</a>
+        </div>
 
-</div>
+        <p class="footer-copyright">
+            © {{ 2026 }} Money Journal. All rights reserved.
+        </p>
+
+    </footer>
+
+</main>
 
 {% endblock %}
