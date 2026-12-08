@@ -1,20 +1,22 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
 <div class="transaction-container">
 
-    <h1>Add Transaction</h1>
+    <h1>{{ "Edit Transaction" if transaction else "Add Transaction" }}</h1>
 
     <form method="POST">
 
         <div>
             <label for="description">Description *</label>
-
             <input
                 type="text"
                 id="description"
                 name="description"
+                maxlength="255"
+                value="{{ transaction.description if transaction else '' }}"
                 placeholder="e.g. Dosa"
                 required
             >
@@ -22,13 +24,14 @@
 
         <div>
             <label for="amount">Amount *</label>
-
             <input
                 type="number"
                 id="amount"
                 name="amount"
                 step="0.01"
                 min="0.01"
+                max="99999999.99"
+                value="{{ transaction.amount if transaction else '' }}"
                 placeholder="e.g. 60"
                 required
             >
@@ -36,105 +39,100 @@
 
         <div>
             <label for="category_id">Category *</label>
-
             <select id="category_id" name="category_id" required>
-
                 <option value="">Select category</option>
-
                 {% for category in categories %}
-                    <option value="{{ category.id }}">
+                    <option
+                        value="{{ category.id }}"
+                        {% if transaction and transaction.category_id == category.id %}selected{% endif %}
+                    >
                         {{ category.name }}
                     </option>
                 {% endfor %}
-
             </select>
         </div>
 
         <div>
             <label for="entry_type">Type *</label>
-
             <select id="entry_type" name="entry_type" required>
-
                 {% for entry in entry_types %}
-                    <option value="{{ entry.value }}">
+                    <option
+                        value="{{ entry.value }}"
+                        {% if transaction and transaction.entry_type == entry %}selected{% elif not transaction and entry.value == 'Expense' %}selected{% endif %}
+                    >
                         {{ entry.value }}
                     </option>
                 {% endfor %}
-
             </select>
         </div>
 
         <div>
             <label for="payment_method">Payment Method *</label>
-
-            <select
-                id="payment_method"
-                name="payment_method"
-                required
-            >
-
+            <select id="payment_method" name="payment_method" required>
                 {% for method in payment_methods %}
-                    <option value="{{ method.value }}">
+                    <option
+                        value="{{ method.value }}"
+                        {% if transaction and transaction.payment_method == method %}selected{% endif %}
+                    >
                         {{ method.value }}
                     </option>
                 {% endfor %}
-
             </select>
         </div>
 
         <div>
             <label for="merchant">Merchant</label>
-
             <input
                 type="text"
                 id="merchant"
                 name="merchant"
+                maxlength="100"
+                value="{{ transaction.merchant or '' if transaction else '' }}"
                 placeholder="e.g. Swiggy"
             >
         </div>
 
         <div>
             <label for="payment_provider">Payment Provider</label>
-
             <input
                 type="text"
                 id="payment_provider"
                 name="payment_provider"
+                maxlength="100"
+                value="{{ transaction.payment_provider or '' if transaction else '' }}"
                 placeholder="e.g. Google Pay"
             >
         </div>
 
         <div>
-            <label for="transaction_date">Date</label>
-
+            <label for="transaction_date">Date *</label>
             <input
                 type="date"
                 id="transaction_date"
                 name="transaction_date"
+                value="{{ transaction.transaction_date.strftime('%Y-%m-%d') if transaction else '' }}"
+                required
             >
         </div>
 
         <div>
             <label for="notes">Notes</label>
-
             <textarea
                 id="notes"
                 name="notes"
                 placeholder="Optional notes"
-            ></textarea>
+            >{{ transaction.notes or '' if transaction else '' }}</textarea>
         </div>
 
         <button type="submit">
-            Add Transaction
+            {{ "Save Changes" if transaction else "Add Transaction" }}
         </button>
 
-    </form>
-
-    <p>
-        <a href="{{ url_for('dashboard.dashboard') }}">
-            Back to Dashboard
+        <a href="{{ url_for('transactions.transactions') }}">
+            Cancel
         </a>
-    </p>
+
+    </form>
 
 </div>
 

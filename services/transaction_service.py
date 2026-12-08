@@ -405,12 +405,12 @@ def search_transactions(
             Ledger.transaction_date <= end_date
         )
 
-    # RETURN FILTERED TRANSACTIONS
+    # MOST RECENTLY ADDED TRANSACTIONS FIRST
 
     return (
         query
         .order_by(
-            Ledger.transaction_date.desc(),
+            Ledger.created_at.desc(),
             Ledger.id.desc()
         )
         .all()
@@ -560,7 +560,10 @@ def get_user_budgets(user_id, month, year):
         month=month,
         year=year
     ).all()
+
+
 def get_budget_overview(user_id, month, year):
+
     """Return budget spending, remaining amount, percentage, and status."""
 
     budgets = Budget.query.filter_by(
@@ -585,7 +588,10 @@ def get_budget_overview(user_id, month, year):
         spent = Decimal(str(spent))
         budget_amount = Decimal(str(budget.amount))
         remaining = budget_amount - spent
-        percentage = float((spent / budget_amount) * 100) if budget_amount > 0 else 0
+        percentage = (
+            float((spent / budget_amount) * 100)
+            if budget_amount > 0 else 0
+        )
 
         if spent >= budget_amount:
             status = "exceeded"
