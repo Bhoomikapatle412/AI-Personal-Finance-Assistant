@@ -1,270 +1,211 @@
+
 {% extends "base.html" %}
+
+{% block title %}Transactions | Money Journal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
 
 {% block content %}
 
 <div class="transactions-container">
 
     <h1>Transactions</h1>
+    <p class="transactions-subtitle">Manage and track your transactions.</p>
 
-    <p>
-        Search and filter your transactions.
-    </p>
+    <!-- TOP SECTION: ADD + FILTERS -->
+    <div class="transactions-toolbar">
 
-    <!-- ========================================= -->
-    <!-- FILTERS -->
-    <!-- ========================================= -->
+        <!-- ADD TRANSACTIONS -->
+        <section class="transaction-quick-actions">
 
-    <form method="GET">
+            <h3>Quick Actions</h3>
 
-        <!-- Search -->
+            <a href="{{ url_for('transaction.add_transaction') }}"
+               class="quick-action-btn primary-action">
+                <span class="quick-action-icon">+</span>
+                <span>
+                    <strong>Add Transaction</strong>
+                    <small>Enter manually</small>
+                </span>
+            </a>
 
-        <div>
+            <a href="{{ url_for('transaction.ai_add_transaction') }}"
+               class="quick-action-btn ai-action">
+                <span class="quick-action-icon">✦</span>
+                <span>
+                    <strong>Add with AI</strong>
+                    <small>Describe your transaction</small>
+                </span>
+            </a>
 
-            <label for="search">
-                Search
-            </label>
+        </section>
 
-            <input
-                type="text"
-                id="search"
-                name="search"
-                value="{{ filters.search }}"
-                placeholder="Search description or merchant"
-            >
+        <!-- FILTERS -->
+        <form method="GET" class="transaction-filters">
 
-        </div>
+            <h3>Filter Transactions</h3>
 
-        <br>
+            <div class="filter-grid">
 
-        <!-- Category -->
-
-        <div>
-
-            <label for="category_id">
-                Category
-            </label>
-
-            <select
-                id="category_id"
-                name="category_id"
-            >
-
-                <option value="">
-                    All Categories
-                </option>
-
-                {% for category in categories %}
-
-                    <option
-                        value="{{ category.id }}"
-                        {% if filters.category_id == category.id|string %}
-                            selected
-                        {% endif %}
+                <div class="filter-field search-field">
+                    <label for="search">Search</label>
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        value="{{ filters.search }}"
+                        placeholder="Search description or merchant"
                     >
-                        {{ category.name }}
-                    </option>
+                </div>
 
-                {% endfor %}
+                <div class="filter-field">
+                    <label for="category_id">Category</label>
+                    <select id="category_id" name="category_id">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {% if filters.category_id == category.id|string %}selected{% endif %}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-            </select>
+                <div class="filter-field">
+                    <label for="entry_type">Type</label>
+                    <select id="entry_type" name="entry_type">
+                        <option value="">All Types</option>
+                        {% for type in entry_types %}
+                            <option
+                                value="{{ type.value }}"
+                                {% if filters.entry_type == type.value %}selected{% endif %}
+                            >
+                                {{ type.value }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-        </div>
-
-        <br>
-
-        <!-- Entry Type -->
-
-        <div>
-
-            <label for="entry_type">
-                Type
-            </label>
-
-            <select
-                id="entry_type"
-                name="entry_type"
-            >
-
-                <option value="">
-                    All
-                </option>
-
-                {% for type in entry_types %}
-
-                    <option
-                        value="{{ type.value }}"
-                        {% if filters.entry_type == type.value %}
-                            selected
-                        {% endif %}
+                <div class="filter-field">
+                    <label for="start_date">From</label>
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        value="{{ filters.start_date }}"
                     >
-                        {{ type.value }}
-                    </option>
+                </div>
 
-                {% endfor %}
+                <div class="filter-field">
+                    <label for="end_date">To</label>
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        value="{{ filters.end_date }}"
+                    >
+                </div>
 
-            </select>
+            </div>
 
-        </div>
+            <div class="filter-actions">
+                <button type="submit">Apply Filters</button>
+                <a href="{{ url_for('transactions.transactions') }}">Clear Filters</a>
+            </div>
 
-        <br>
+        </form>
 
-        <!-- Start Date -->
+    </div>
 
-        <div>
+    <!-- TRANSACTION HISTORY -->
+    <section class="transaction-history">
 
-            <label for="start_date">
-                From
-            </label>
+        <h2>Transaction History</h2>
 
-            <input
-                type="date"
-                id="start_date"
-                name="start_date"
-                value="{{ filters.start_date }}"
-            >
+        {% if transactions %}
 
-        </div>
+            <div class="transaction-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Merchant</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Payment Method</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
 
-        <br>
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.transaction_date.strftime('%d %b %Y') }}</td>
 
-        <!-- End Date -->
+                                <td>{{ transaction.description }}</td>
 
-        <div>
+                                <td>{{ transaction.merchant or '—' }}</td>
 
-            <label for="end_date">
-                To
-            </label>
+                                <td>
+                                    {{ transaction.category.name if transaction.category else '—' }}
+                                </td>
 
-            <input
-                type="date"
-                id="end_date"
-                name="end_date"
-                value="{{ filters.end_date }}"
-            >
+                                <td>
+                                    <span class="type-badge type-{{ transaction.entry_type.value|lower }}">
+                                        {{ transaction.entry_type.value }}
+                                    </span>
+                                </td>
 
-        </div>
+                                <td>{{ transaction.payment_method.value }}</td>
 
-        <br>
+                                <td>
+                                    ₹{{ "%.2f"|format(transaction.amount|float) }}
+                                </td>
 
-        <button type="submit">
-            Apply Filters
-        </button>
+                                <td>
+                                    <a href="{{ url_for(
+                                        'transaction.edit_transaction',
+                                        transaction_id=transaction.id
+                                    ) }}">Edit</a>
 
-        <a href="{{ url_for('transactions.transactions') }}">
-            Clear Filters
-        </a>
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'transaction.delete_transaction',
+                                            transaction_id=transaction.id
+                                        ) }}"
+                                        class="delete-form"
+                                        onsubmit="return confirm('Are you sure you want to delete this transaction?');"
+                                    >
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-    </form>
+            <p class="transaction-count">
+                Showing {{ transactions|length }} transaction(s).
+            </p>
 
-    <hr>
+        {% else %}
 
-    <!-- ========================================= -->
-    <!-- TRANSACTION LIST -->
-    <!-- ========================================= -->
+            <p>No transactions found. Try changing your filters or add a transaction.</p>
 
-    <h2>Transaction History</h2>
+        {% endif %}
 
-    {% if transactions %}
+    </section>
 
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th>Date</th>
-                    <th>Description</th>
-                    <th>Category</th>
-                    <th>Type</th>
-                    <th>Payment Method</th>
-                    <th>Amount</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for transaction in transactions %}
-
-                    <tr>
-
-                        <td>
-                            {{ transaction.transaction_date }}
-                        </td>
-
-                        <td>
-                            {{ transaction.description }}
-                        </td>
-
-                        <td>
-                            {% if transaction.category %}
-                                {{ transaction.category.name }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {{ transaction.entry_type.value }}
-                        </td>
-
-                        <td>
-                            {{ transaction.payment_method.value }}
-                        </td>
-
-                        <td>
-                            ₹{{ "%.2f"|format(transaction.amount|float) }}
-                        </td>
-
-                    </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-        <p>
-            Showing {{ transactions|length }} transaction(s).
-        </p>
-
-    {% else %}
-
-        <p>
-            No transactions found.
-        </p>
-
-    {% endif %}
-
-    <br>
-
-    <!-- ========================================= -->
-    <!-- ACTIONS -->
-    <!-- ========================================= -->
-
-    <p>
-
-        <a href="{{ url_for('transaction.ai_add_transaction') }}">
-            Add Transaction with AI
-        </a>
-
-    </p>
-
-    <p>
-
-        <a href="{{ url_for('transaction.add_transaction') }}">
-            Add Transaction Manually
-        </a>
-
-    </p>
-
-    <p>
-
-        <a href="{{ url_for('dashboard.dashboard') }}">
-            Back to Dashboard
-        </a>
-
+    <p class="dashboard-link">
+        <a href="{{ url_for('dashboard.dashboard') }}">← Back to Dashboard</a>
     </p>
 
 </div>
