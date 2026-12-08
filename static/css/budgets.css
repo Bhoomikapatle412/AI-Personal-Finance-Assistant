@@ -1,0 +1,566 @@
+
+/* =========================================================
+   MONEY JOURNAL — BUDGET MANAGEMENT
+   ========================================================= */
+
+.budget-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 38px 24px 60px;
+}
+
+.budget-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.budget-page-header h1 {
+    margin-bottom: 7px;
+    font-size: clamp(25px, 4vw, 34px);
+}
+
+.budget-page-header p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.budget-period {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.budget-period select {
+    min-width: 125px;
+    padding: 10px 34px 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: white;
+    color: var(--color-text);
+    font: inherit;
+    outline: none;
+}
+
+.budget-period select:focus,
+.budget-form-control:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(22, 134, 106, 0.1);
+}
+
+/* Form */
+
+.budget-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.budget-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.budget-panel-heading {
+    margin-bottom: 22px;
+}
+
+.budget-panel-heading h2 {
+    font-size: 19px;
+    margin: 0 0 5px;
+}
+
+.budget-panel-heading p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.budget-form-group {
+    margin-bottom: 18px;
+}
+
+.budget-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.budget-form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: white;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.budget-form-control:focus {
+    border-color: var(--color-accent);
+}
+
+.budget-submit-btn {
+    width: 100%;
+    min-height: 45px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: white;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.budget-submit-btn:hover {
+    background: var(--color-accent);
+}
+
+.budget-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Messages */
+
+.budget-alert {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+}
+
+.budget-alert-success {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-dark);
+}
+
+.budget-alert-error {
+    background: #FCEDEC;
+    color: #B84F4B;
+}
+
+/* Summary */
+
+.budget-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.budget-summary-card {
+    padding: 17px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.budget-summary-card span {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.budget-summary-card strong {
+    display: block;
+    color: var(--color-primary);
+    font-size: clamp(16px, 2vw, 21px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.budget-danger-text {
+    color: var(--color-danger) !important;
+}
+
+/* Budget Cards */
+
+.budget-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.budget-list-heading h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.budget-list-heading span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+}
+
+.budget-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.budget-card {
+    min-width: 0;
+    padding: 19px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: var(--transition-fast);
+}
+
+.budget-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.budget-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.budget-card-heading h4 {
+    margin: 0 0 7px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.budget-status {
+    display: inline-flex;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.status-within {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-dark);
+}
+
+.status-warning {
+    background: #FFF4E4;
+    color: #A66B19;
+}
+
+.status-exceeded {
+    background: #FCEDEC;
+    color: #B84F4B;
+}
+
+.budget-amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+.budget-amount strong {
+    color: var(--color-primary);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.budget-amount span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+}
+
+.budget-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.budget-progress-track {
+    height: 7px;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #EDF0EE;
+}
+
+.budget-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 400ms ease;
+}
+
+.progress-within {
+    background: var(--color-accent);
+}
+
+.progress-warning {
+    background: var(--color-warning);
+}
+
+.progress-exceeded {
+    background: var(--color-danger);
+}
+
+.budget-progress > span {
+    min-width: 42px;
+    color: var(--color-text-secondary);
+    font-size: 10px;
+    text-align: right;
+}
+
+.budget-remaining {
+    min-height: 20px;
+    margin-bottom: 17px;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+}
+
+/* Actions */
+
+.budget-card-actions {
+    display: flex;
+    gap: 9px;
+    padding-top: 13px;
+    border-top: 1px solid var(--color-border);
+}
+
+.budget-card-actions button {
+    padding: 7px 12px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.budget-edit-btn {
+    border: 1px solid var(--color-border);
+    background: white;
+    color: var(--color-primary);
+}
+
+.budget-edit-btn:hover {
+    background: var(--color-primary-soft);
+}
+
+.budget-delete-btn {
+    border: 1px solid #F1D8D6;
+    background: white;
+    color: var(--color-danger);
+}
+
+.budget-delete-btn:hover {
+    background: #FCEDEC;
+}
+
+/* Empty and Loading States */
+
+.budget-empty,
+.budget-loading {
+    padding: 35px 15px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-size: 13px;
+}
+
+.budget-empty h3 {
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.budget-empty p {
+    margin: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .budget-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .budget-form-panel {
+        max-width: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .budget-page {
+        padding: 25px 15px 40px;
+    }
+
+    .budget-page-header {
+        flex-direction: column;
+    }
+
+    .budget-period {
+        width: 100%;
+    }
+
+    .budget-period select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .budget-panel {
+        padding: 18px;
+    }
+
+    .budget-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .budget-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   DELETE CONFIRMATION MODAL
+   ========================================================= */
+
+body.budget-modal-open {
+    overflow: hidden;
+}
+
+.budget-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, visibility 200ms ease;
+}
+
+.budget-modal.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.budget-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 28, 44, 0.58);
+    backdrop-filter: blur(3px);
+}
+
+.budget-modal-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    transform: translateY(12px) scale(0.98);
+    transition: transform 200ms ease;
+}
+
+.budget-modal.is-open .budget-modal-content {
+    transform: translateY(0) scale(1);
+}
+
+.budget-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #FCEDEC;
+    color: var(--color-danger);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.budget-modal-content h3 {
+    margin: 0 0 10px;
+    font-size: 21px;
+}
+
+.budget-modal-content p {
+    margin: 0 auto 25px;
+    max-width: 310px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.budget-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.budget-modal-actions button {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+#cancelDeleteBudget {
+    border: 1px solid var(--color-border);
+    background: white;
+    color: var(--color-text);
+}
+
+#cancelDeleteBudget:hover {
+    background: var(--color-primary-soft);
+}
+
+#confirmDeleteBudget {
+    border: 1px solid var(--color-danger);
+    background: var(--color-danger);
+    color: white;
+}
+
+#confirmDeleteBudget:hover {
+    background: #C85E59;
+}
+
+#confirmDeleteBudget:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .budget-modal-content {
+        padding: 24px 18px;
+    }
+
+    .budget-modal-actions button {
+        flex: 1;
+        padding: 0 10px;
+    }
+}
