@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}AI Personal Finance Assistant{% endblock %}</title>
+    <title>{% block title %}Money Journal | Your Money, Better Understood{% endblock %}</title>
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@
                 <div class="container-fluid px-4">
 
                     <a class="navbar-brand" href="{{ url_for('dashboard.dashboard') }}">
-                        AI Personal Finance Assistant
+                        Money Journal
                     </a>
 
                     <button
@@ -129,8 +129,8 @@
             <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
                 <div class="container">
 
-                    <a class="navbar-brand" href="/">
-                        AI Personal Finance Assistant
+                    <a class="navbar-brand" href="{{ url_for('home.home') }}">
+                        Money Journal
                     </a>
 
                     <button
