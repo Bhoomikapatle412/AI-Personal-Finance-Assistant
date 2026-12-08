@@ -1,6 +1,7 @@
+
 {% extends "base.html" %}
 
-{% block title %}Financial Reports | AI Personal Finance Assistant{% endblock %}
+{% block title %}Financial Reports | Money Journal{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -75,20 +76,15 @@
 </div>
 
 
-<!-- =====================================================
-     DATE FILTERS
-===================================================== -->
+<!-- DATE FILTERS -->
 
 <div class="card filter-card mb-4">
     <div class="card-body">
         <form method="GET" action="{{ url_for('financial_reports.financial_reports_page') }}">
-
             <div class="row g-3 align-items-end">
 
                 <div class="col-md-3">
-                    <label for="start_date" class="form-label">
-                        Start Date
-                    </label>
+                    <label for="start_date" class="form-label">Start Date</label>
                     <input
                         type="date"
                         class="form-control"
@@ -100,9 +96,7 @@
                 </div>
 
                 <div class="col-md-3">
-                    <label for="end_date" class="form-label">
-                        End Date
-                    </label>
+                    <label for="end_date" class="form-label">End Date</label>
                     <input
                         type="date"
                         class="form-control"
@@ -117,23 +111,11 @@
                     <label for="group_by" class="form-label">
                         Reporting Frequency
                     </label>
-                    <select
-                        class="form-select"
-                        id="group_by"
-                        name="group_by"
-                    >
-                        <option value="daily" {% if group_by == "daily" %}selected{% endif %}>
-                            Daily
-                        </option>
-                        <option value="monthly" {% if group_by == "monthly" %}selected{% endif %}>
-                            Monthly
-                        </option>
-                        <option value="quarterly" {% if group_by == "quarterly" %}selected{% endif %}>
-                            Quarterly
-                        </option>
-                        <option value="yearly" {% if group_by == "yearly" %}selected{% endif %}>
-                            Yearly
-                        </option>
+                    <select class="form-select" id="group_by" name="group_by">
+                        <option value="daily" {% if group_by == "daily" %}selected{% endif %}>Daily</option>
+                        <option value="monthly" {% if group_by == "monthly" %}selected{% endif %}>Monthly</option>
+                        <option value="quarterly" {% if group_by == "quarterly" %}selected{% endif %}>Quarterly</option>
+                        <option value="yearly" {% if group_by == "yearly" %}selected{% endif %}>Yearly</option>
                     </select>
                 </div>
 
@@ -148,9 +130,8 @@
     </div>
 </div>
 
-<!-- =====================================================
-     FINANCIAL DATA EXPORT
-===================================================== -->
+
+<!-- FINANCIAL DATA EXPORT -->
 
 <div class="card filter-card mb-4">
     <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -192,9 +173,7 @@
 </div>
 
 
-<!-- =====================================================
-     FINANCIAL SUMMARY
-===================================================== -->
+<!-- FINANCIAL SUMMARY -->
 
 <h5 class="section-title">Financial Overview</h5>
 
@@ -289,9 +268,9 @@
     </div>
 
 </div>
-<!-- =====================================================
-     INCOME VS EXPENSE TREND
-===================================================== -->
+
+
+<!-- INCOME VS EXPENSE TREND -->
 
 <h5 class="section-title">Income vs. Expense Trends</h5>
 
@@ -310,9 +289,7 @@
 </div>
 
 
-<!-- =====================================================
-     CATEGORY AND PAYMENT METHOD ANALYSIS
-===================================================== -->
+<!-- CATEGORY AND PAYMENT METHOD ANALYSIS -->
 
 <div class="row g-4 mb-4">
 
@@ -355,9 +332,7 @@
 </div>
 
 
-<!-- =====================================================
-     CATEGORY DETAILS
-===================================================== -->
+<!-- CATEGORY DETAILS -->
 
 <div class="card report-card mb-4">
     <div class="card-body">
@@ -367,7 +342,6 @@
         {% if category_breakdown %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-
                     <thead>
                         <tr>
                             <th>Category</th>
@@ -379,23 +353,16 @@
 
                     <tbody>
                         {% for item in category_breakdown %}
-                        <tr>
-                            <td>
-                                {{ item.category_name }}
-                            </td>
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.expenses) }}
-                            </td>
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.refunds) }}
-                            </td>
-                            <td class="fw-semibold">
-                                ₹{{ "{:,.2f}".format(item.net_expenses) }}
-                            </td>
-                        </tr>
+                            <tr>
+                                <td>{{ item.category_name }}</td>
+                                <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
+                                <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
+                                <td class="fw-semibold">
+                                    ₹{{ "{:,.2f}".format(item.net_expenses) }}
+                                </td>
+                            </tr>
                         {% endfor %}
                     </tbody>
-
                 </table>
             </div>
         {% else %}
@@ -408,9 +375,7 @@
 </div>
 
 
-<!-- =====================================================
-     PAYMENT METHOD DETAILS
-===================================================== -->
+<!-- PAYMENT METHOD DETAILS -->
 
 <div class="card report-card mb-4">
     <div class="card-body">
@@ -420,7 +385,6 @@
         {% if payment_method_breakdown %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-
                     <thead>
                         <tr>
                             <th>Payment Method</th>
@@ -432,17 +396,16 @@
 
                     <tbody>
                         {% for item in payment_method_breakdown %}
-                        <tr>
-                            <td>{{ item.payment_method }}</td>
-                            <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
-                            <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
-                            <td class="fw-semibold">
-                                ₹{{ "{:,.2f}".format(item.net_expenses) }}
-                            </td>
-                        </tr>
+                            <tr>
+                                <td>{{ item.payment_method }}</td>
+                                <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
+                                <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
+                                <td class="fw-semibold">
+                                    ₹{{ "{:,.2f}".format(item.net_expenses) }}
+                                </td>
+                            </tr>
                         {% endfor %}
                     </tbody>
-
                 </table>
             </div>
         {% else %}
@@ -455,9 +418,7 @@
 </div>
 
 
-<!-- =====================================================
-     BUDGET VS ACTUAL
-===================================================== -->
+<!-- BUDGET VS ACTUAL -->
 
 <div class="card report-card mb-4">
     <div class="card-body">
@@ -472,7 +433,6 @@
         {% if budget_comparison %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-
                     <thead>
                         <tr>
                             <th>Month</th>
@@ -486,52 +446,47 @@
 
                     <tbody>
                         {% for item in budget_comparison %}
-                        <tr>
-                            <td>
-                                {{ "%02d"|format(item.month) }}/{{ item.year }}
-                            </td>
+                            <tr>
+                                <td>{{ "%02d"|format(item.month) }}/{{ item.year }}</td>
+                                <td>{{ item.category_name }}</td>
 
-                            <td>{{ item.category_name }}</td>
+                                <td>
+                                    ₹{{ "{:,.2f}".format(item.budget_amount) }}
+                                </td>
 
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.budget_amount) }}
-                            </td>
+                                <td>
+                                    ₹{{ "{:,.2f}".format(item.actual_amount) }}
+                                </td>
 
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.actual_amount) }}
-                            </td>
+                                <td class="{% if item.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                                    ₹{{ "{:,.2f}".format(item.remaining) }}
+                                </td>
 
-                            <td class="{% if item.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
-                                ₹{{ "{:,.2f}".format(item.remaining) }}
-                            </td>
+                                <td style="min-width: 150px;">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>{{ "{:.1f}".format(item.percentage_used) }}%</span>
 
-                            <td style="min-width: 150px;">
-                                <div class="d-flex justify-content-between small mb-1">
-                                    <span>{{ "{:.1f}".format(item.percentage_used) }}%</span>
+                                        {% if item.is_over_budget %}
+                                            <span class="text-danger fw-semibold">
+                                                Over budget
+                                            </span>
+                                        {% endif %}
+                                    </div>
 
-                                    {% if item.is_over_budget %}
-                                        <span class="text-danger fw-semibold">
-                                            Over budget
-                                        </span>
-                                    {% endif %}
-                                </div>
-
-                                <div class="progress" style="height: 7px;">
-                                    <div
-                                        class="progress-bar {% if item.is_over_budget %}bg-danger{% else %}bg-success{% endif %}"
-                                        role="progressbar"
-                                        style="width: {{ [item.percentage_used, 100]|min }}%;"
-                                        aria-valuenow="{{ item.percentage_used }}"
-                                        aria-valuemin="0"
-                                        aria-valuemax="100"
-                                    ></div>
-                                </div>
-                            </td>
-
-                        </tr>
+                                    <div class="progress" style="height: 7px;">
+                                        <div
+                                            class="progress-bar {% if item.is_over_budget %}bg-danger{% else %}bg-success{% endif %}"
+                                            role="progressbar"
+                                            style="width: {{ [item.percentage_used, 100]|min }}%;"
+                                            aria-valuenow="{{ item.percentage_used }}"
+                                            aria-valuemin="0"
+                                            aria-valuemax="100"
+                                        ></div>
+                                    </div>
+                                </td>
+                            </tr>
                         {% endfor %}
                     </tbody>
-
                 </table>
             </div>
         {% else %}
@@ -544,9 +499,7 @@
 </div>
 
 
-<!-- =====================================================
-     ADDITIONAL FINANCIAL DETAILS
-===================================================== -->
+<!-- ADDITIONAL FINANCIAL DETAILS -->
 
 <div class="row g-3 mb-4">
 
@@ -575,7 +528,15 @@
 </div>
 
 {% endblock %}
+
+
 {% block extra_js %}
+
+{# Recalculate these inside this block.
+   Variables set in the content block are block-local in Jinja. #}
+
+{% set chart_category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
+{% set chart_payment_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -587,6 +548,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // Income vs Expense Chart
+
     const incomeExpenseCanvas = document.getElementById(
         "incomeExpenseChart"
     );
@@ -638,7 +600,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 plugins: {
                     legend: {
-                        position: "top"
+                        position: "top",
+                        labels: {
+                            font: chartFont
+                        }
                     }
                 },
 
@@ -653,6 +618,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Category Chart
+
     const categoryCanvas = document.getElementById("categoryChart");
 
     if (categoryCanvas) {
@@ -692,7 +658,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 plugins: {
                     legend: {
-                        position: "bottom"
+                        position: "bottom",
+                        labels: {
+                            font: chartFont
+                        }
                     }
                 }
             }
@@ -701,6 +670,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Payment Method Chart
+
     const paymentCanvas = document.getElementById(
         "paymentMethodChart"
     );
@@ -746,7 +716,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 plugins: {
                     legend: {
-                        position: "bottom"
+                        position: "bottom",
+                        labels: {
+                            font: chartFont
+                        }
                     }
                 }
             }
