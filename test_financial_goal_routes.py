@@ -1,9 +1,5 @@
 
-import os
 import unittest
-
-# Use an isolated in-memory SQLite database.
-os.environ["DATABASE_URL"] = "sqlite://"
 
 from app import create_app
 from extensions import db
@@ -15,11 +11,13 @@ class TestFinancialGoalRoutes(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app()
-        cls.app.config.update(
-            TESTING=True,
-            WTF_CSRF_ENABLED=False
-        )
+        # Configure the isolated in-memory database BEFORE
+        # SQLAlchemy initializes the application.
+        cls.app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+            "WTF_CSRF_ENABLED": False,
+        })
 
     def setUp(self):
         # Create a clean database for every test.
