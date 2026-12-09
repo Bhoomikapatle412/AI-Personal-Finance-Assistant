@@ -11,7 +11,7 @@ from models import (
     FinancialGoal,
     GoalContribution,
     SubscriptionBill,
-    BillPayment
+    BillPayment,
 )
 
 from routes.home import home_bp
@@ -27,11 +27,15 @@ from routes.financial_reports import financial_reports_bp
 from routes.financial_exports import financial_exports_bp
 
 
-def create_app():
-
+def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config.from_object(Config)
+
+    # Apply overrides BEFORE initializing SQLAlchemy.
+    # This ensures tests use their isolated database.
+    if test_config is not None:
+        app.config.update(test_config)
 
     # Initialize extensions
     db.init_app(app)

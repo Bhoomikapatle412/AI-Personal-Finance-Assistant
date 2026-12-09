@@ -1,5 +1,6 @@
 
 import unittest
+
 from datetime import date
 from decimal import Decimal
 
@@ -24,12 +25,10 @@ from services.recurring_transaction_service import (
 class TestRecurringTransactionService(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
-
-        self.app.config.update(
-            TESTING=True,
-            SQLALCHEMY_DATABASE_URI="sqlite://",
-        )
+        self.app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        })
 
         self.app_context = self.app.app_context()
         self.app_context.push()
