@@ -1,10 +1,13 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy import func
+
 from flask import Blueprint, jsonify, render_template, request
 from flask_login import current_user, login_required
 
-from models import Category
+from extensions import db
+from models import Category, Ledger
 from models.enums import EntryType
 from services.transaction_service import search_transactions
 
@@ -97,10 +100,30 @@ def transactions():
         (Decimal(str(item.amount)) for item in transaction_list if item.entry_type == EntryType.EXPENSE),
         Decimal("0"),
     )
+    balance_totals = (
+        db.session.query(
+            Ledger.entry_type,
+            func.coalesce(func.sum(Ledger.amount), 0)
+        )
+        .filter(Ledger.user_id == current_user.id)
+        .group_by(Ledger.entry_type)
+        .all()
+    )
+    balance_by_type = {
+        entry_type: Decimal(str(total))
+        for entry_type, total in balance_totals
+    }
+    current_balance = (
+        balance_by_type.get(EntryType.INCOME, Decimal("0"))
+        + balance_by_type.get(EntryType.REFUND, Decimal("0"))
+        - balance_by_type.get(EntryType.EXPENSE, Decimal("0"))
+    )
+
     summary = {
         "income": income,
         "expenses": expenses,
         "net": income - expenses,
+        "current_balance": current_balance,
         "count": len(transaction_list),
     }
 
