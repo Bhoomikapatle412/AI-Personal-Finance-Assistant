@@ -218,7 +218,7 @@ def edit_transaction(transaction_id):
     if request.method == "GET":
         return render_manual_transaction_form(transaction)
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_id = request.form.get("category_id", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()
@@ -405,7 +405,7 @@ def ai_add_transaction():
 @login_required
 def ai_confirm_transaction():
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_name = request.form.get("category", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()
