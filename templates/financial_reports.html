@@ -44,6 +44,48 @@
         min-height: 340px;
     }
 
+    .chart-description {
+        margin: -9px 0 12px;
+        color: #788695;
+        font-size: 0.82rem;
+    }
+
+    .doughnut-chart-container {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    .chart-empty-state {
+        min-height: 290px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 24px;
+        border: 1px dashed #DDE5E0;
+        border-radius: 12px;
+        background: #FAFCFA;
+        color: #788695;
+        text-align: center;
+    }
+
+    .chart-empty-state i {
+        color: #16866A;
+        font-size: 2rem;
+    }
+
+    .chart-empty-state strong {
+        color: #263B50;
+        font-size: 0.95rem;
+    }
+
+    .chart-empty-state span {
+        max-width: 300px;
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
     .chart-container canvas {
         display: block;
         width: 100% !important;
@@ -87,8 +129,10 @@
         {% include "partials/app_page_topbar.html" %}
         <div class="dashboard-content app-page-content">
 
-{% set chart_category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
-{% set chart_payment_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
+{# Pie charts represent gross spending. Refunds remain visible in the detail tables
+   and continue to reduce net expenses in the financial report calculations. #}
+{% set chart_category_breakdown = category_breakdown | selectattr("expenses", "gt", 0) | list %}
+{% set chart_payment_breakdown = payment_method_breakdown | selectattr("expenses", "gt", 0) | list %}
 
 <div class="report-header d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
@@ -345,14 +389,17 @@
         <div class="card report-card">
             <div class="card-body">
                 <h5 class="section-title">Category-wise Spending</h5>
+                <p class="chart-description">How your expenses are distributed across categories.</p>
 
                 {% if chart_category_breakdown %}
-                    <div class="chart-container breakdown-chart-container">
-                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending bar chart"></canvas>
+                    <div class="chart-container breakdown-chart-container doughnut-chart-container">
+                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending doughnut chart"></canvas>
                     </div>
                 {% else %}
-                    <div class="empty-state">
-                        No positive net category spending available for this period.
+                    <div class="chart-empty-state">
+                        <i class="bi bi-pie-chart" aria-hidden="true"></i>
+                        <strong>No category spending yet</strong>
+                        <span>Expense transactions with a category will appear here for this date range.</span>
                     </div>
                 {% endif %}
             </div>
@@ -363,14 +410,17 @@
         <div class="card report-card">
             <div class="card-body">
                 <h5 class="section-title">Payment Method Breakdown</h5>
+                <p class="chart-description">Where your expense payments are coming from.</p>
 
                 {% if chart_payment_breakdown %}
-                    <div class="chart-container breakdown-chart-container">
-                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending bar chart"></canvas>
+                    <div class="chart-container breakdown-chart-container doughnut-chart-container">
+                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending doughnut chart"></canvas>
                     </div>
                 {% else %}
-                    <div class="empty-state">
-                        No positive net spending by payment method available for this period.
+                    <div class="chart-empty-state">
+                        <i class="bi bi-credit-card" aria-hidden="true"></i>
+                        <strong>No payment data yet</strong>
+                        <span>Expense transactions with a payment method will appear here for this date range.</span>
                     </div>
                 {% endif %}
             </div>
@@ -680,69 +730,106 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Category-wise Spending Chart
-    const categoryCanvas = document.getElementById("categoryChart");
+    // Shared doughnut-chart setup for spending breakdowns.
+    // The values represent gross expenses; refunds stay in the detail tables
+    // and in the net-expense calculations above.
+    function createSpendingDoughnut(canvasId, labels, values, colors, totalLabel) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || typeof Chart === "undefined") return;
 
-    if (categoryCanvas) {
-        new Chart(categoryCanvas, {
-            type: "bar",
+        const numericValues = values.map(function(value) {
+            const parsed = Number(value);
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        });
+
+        const total = numericValues.reduce(function(sum, value) {
+            return sum + value;
+        }, 0);
+
+        if (!labels.length || total <= 0) {
+            const container = canvas.closest(".chart-container");
+            if (container) {
+                container.innerHTML =
+                    '<div class="chart-empty-state">' +
+                    '<i class="bi bi-pie-chart" aria-hidden="true"></i>' +
+                    '<strong>No spending data for this period</strong>' +
+                    '<span>Try another date range or add an expense transaction.</span>' +
+                    '</div>';
+            }
+            return;
+        }
+
+        const centerTotalPlugin = {
+            id: "centerTotal_" + canvasId,
+            afterDraw: function(chart) {
+                const chartArea = chart.chartArea;
+                if (!chartArea) return;
+
+                const ctx = chart.ctx;
+                const centerX = (chartArea.left + chartArea.right) / 2;
+                const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+                ctx.save();
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = "#788695";
+                ctx.font = "600 11px Inter, sans-serif";
+                ctx.fillText(totalLabel, centerX, centerY - 13);
+                ctx.fillStyle = "#101C2C";
+                ctx.font = "700 18px Inter, sans-serif";
+                ctx.fillText("₹" + total.toLocaleString("en-IN", {
+                    maximumFractionDigits: 2
+                }), centerX, centerY + 11);
+                ctx.restore();
+            }
+        };
+
+        new Chart(canvas, {
+            type: "doughnut",
             data: {
-                labels: [
-                    {% for item in chart_category_breakdown %}
-                        {{ item.category_name|tojson }}{% if not loop.last %},{% endif %}
-                    {% endfor %}
-                ],
+                labels: labels,
                 datasets: [{
-                    label: "Net spending",
-                    data: [
-                        {% for item in chart_category_breakdown %}
-                            {{ item.net_expenses|float|tojson }}{% if not loop.last %},{% endif %}
-                        {% endfor %}
-                    ],
-                    backgroundColor: [
-                        {% for item in chart_category_breakdown %}
-                            {{ (item.color or '#16866A')|tojson }}{% if not loop.last %},{% endif %}
-                        {% endfor %}
-                    ],
-                    borderRadius: 7,
-                    borderSkipped: false,
-                    barThickness: 22,
-                    maxBarThickness: 28
+                    label: "Expenses",
+                    data: numericValues,
+                    backgroundColor: colors,
+                    borderColor: "#FFFFFF",
+                    borderWidth: 3,
+                    hoverOffset: 7,
+                    spacing: 2
                 }]
             },
+            plugins: [centerTotalPlugin],
             options: {
-                indexAxis: "y",
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 450 },
+                cutout: "66%",
+                animation: { duration: 650 },
                 plugins: {
-                    legend: { display: false },
+                    legend: {
+                        position: "bottom",
+                        align: "center",
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 16,
+                            color: "#526170",
+                            font: {
+                                family: "Inter, sans-serif",
+                                size: 11
+                            }
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return " ₹" + Number(context.parsed.x || 0).toLocaleString("en-IN", {
+                                const amount = Number(context.raw || 0);
+                                const share = total > 0 ? (amount / total) * 100 : 0;
+                                return " ₹" + amount.toLocaleString("en-IN", {
                                     maximumFractionDigits: 2
-                                });
+                                }) + " (" + share.toFixed(1) + "%)";
                             }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        grid: { color: "rgba(120, 134, 149, 0.14)" },
-                        ticks: {
-                            callback: function(value) {
-                                return "₹" + Number(value).toLocaleString("en-IN");
-                            },
-                            font: { family: chartFont.family }
-                        }
-                    },
-                    y: {
-                        grid: { display: false },
-                        ticks: {
-                            autoSkip: false,
-                            font: { family: chartFont.family, size: 11 }
                         }
                     }
                 }
@@ -750,80 +837,58 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    const categoryLabels = [
+        {% for item in chart_category_breakdown %}
+            {{ item.category_name|tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const categoryValues = [
+        {% for item in chart_category_breakdown %}
+            {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const categoryColors = [
+        {% for item in chart_category_breakdown %}
+            {{ (item.color or '#16866A')|tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
 
-    // Payment Method Breakdown Chart
-    const paymentCanvas = document.getElementById("paymentMethodChart");
+    createSpendingDoughnut(
+        "categoryChart",
+        categoryLabels,
+        categoryValues,
+        categoryColors,
+        "TOTAL SPEND"
+    );
 
-    if (paymentCanvas) {
-        new Chart(paymentCanvas, {
-            type: "bar",
-            data: {
-                labels: [
-                    {% for item in chart_payment_breakdown %}
-                        {{ item.payment_method|tojson }}{% if not loop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                datasets: [{
-                    label: "Net spending",
-                    data: [
-                        {% for item in chart_payment_breakdown %}
-                            {{ item.net_expenses|float|tojson }}{% if not loop.last %},{% endif %}
-                        {% endfor %}
-                    ],
-                    backgroundColor: [
-                        "#16866A",
-                        "#263B50",
-                        "#E6A34B",
-                        "#DC716D",
-                        "#5279A8",
-                        "#65A88A",
-                        "#8C78B8"
-                    ],
-                    borderRadius: 7,
-                    borderSkipped: false,
-                    barThickness: 28,
-                    maxBarThickness: 34
-                }]
-            },
-            options: {
-                indexAxis: "y",
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 450 },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return " ₹" + Number(context.parsed.x || 0).toLocaleString("en-IN", {
-                                    maximumFractionDigits: 2
-                                });
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        grid: { color: "rgba(120, 134, 149, 0.14)" },
-                        ticks: {
-                            callback: function(value) {
-                                return "₹" + Number(value).toLocaleString("en-IN");
-                            },
-                            font: { family: chartFont.family }
-                        }
-                    },
-                    y: {
-                        grid: { display: false },
-                        ticks: {
-                            autoSkip: false,
-                            font: { family: chartFont.family, size: 11 }
-                        }
-                    }
-                }
-            }
-        });
-    }
+    const paymentLabels = [
+        {% for item in chart_payment_breakdown %}
+            {{ item.payment_method|tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const paymentValues = [
+        {% for item in chart_payment_breakdown %}
+            {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const paymentColors = [
+        "#16866A",
+        "#263B50",
+        "#E6A34B",
+        "#DC716D",
+        "#5279A8",
+        "#65A88A",
+        "#8C78B8",
+        "#B3A26B"
+    ];
+
+    createSpendingDoughnut(
+        "paymentMethodChart",
+        paymentLabels,
+        paymentValues,
+        paymentColors,
+        "TOTAL SPEND"
+    );
 
 });
 </script>
