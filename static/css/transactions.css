@@ -12,6 +12,23 @@
     --tx-muted: #788695;
     --tx-border: #E4E9E7;
     --tx-danger: #C65E59;
+
+    /* Dashboard shell tokens are scoped to .dashboard-page in dashboard.css.
+       Define the same tokens here so the shared sidebar/topbar render correctly. */
+    --dash-sidebar-width: 260px;
+    --dash-primary: var(--tx-primary);
+    --dash-secondary: #263B50;
+    --dash-accent: var(--tx-accent);
+    --dash-accent-dark: var(--tx-accent-dark);
+    --dash-mint: #65D6A3;
+    --dash-bg: var(--tx-bg);
+    --dash-surface: var(--tx-surface);
+    --dash-text: var(--tx-text);
+    --dash-muted: var(--tx-muted);
+    --dash-border: var(--tx-border);
+    --dash-danger: var(--tx-danger);
+    --dash-warning: #E6A34B;
+
     background: var(--tx-bg);
     color: var(--tx-text);
 }
