@@ -12,7 +12,7 @@
             <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span>
         </a>
         <a href="{{ url_for('transactions.transactions') }}"
-           class="sidebar-link {% if request.endpoint == 'transactions.transactions' %}active{% endif %}">
+           class="sidebar-link {% if request.endpoint in ['transactions.transactions', 'transaction.add_transaction', 'transaction.edit_transaction', 'transaction.delete_transaction'] %}active{% endif %}">
             <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Transactions</span>
         </a>
         <a href="{{ url_for('transaction.ai_add_transaction') }}"
