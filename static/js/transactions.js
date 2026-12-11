@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // The Flask routes repeat this normalization before saving.
     function capitalizeTransactionWords(value) {
         let formatted = String(value || "").replace(
-            /(^|[ ])([a-z])/g,
+            /(^|\s)([a-z])/g,
             function (_match, separator, letter) {
                 return separator + letter.toUpperCase();
             }
