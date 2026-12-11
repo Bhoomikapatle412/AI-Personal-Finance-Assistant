@@ -631,7 +631,7 @@ def generate_financial_report_pdf(user_id, start_date, end_date):
         topMargin=18 * mm,
         bottomMargin=20 * mm,
         title="Money Journal - Financial Statement",
-        author="Money Journal",
+        author="AI Personal Finance Assistant",
         subject=(
             f"Personal financial statement from {start_date.isoformat()} "
             f"to {end_date.isoformat()}"
@@ -806,8 +806,8 @@ def generate_financial_report_pdf(user_id, start_date, end_date):
         ])
     if len(budget_data) == 1:
         budget_data.append([
-            _p("No complete-month budget data", styles["PDFTableCell"]),
             _p("-", styles["PDFTableCell"]),
+            _p("No budget data", styles["PDFTableCell"]),
             _p("-", styles["PDFTableCellRight"]),
             _p("-", styles["PDFTableCellRight"]),
             _p("-", styles["PDFTableCellRight"]),
