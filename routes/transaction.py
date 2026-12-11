@@ -58,7 +58,7 @@ def render_manual_transaction_form(transaction=None):
 
 
 def capitalize_words(value):
-    """Capitalize word initials while preserving the rest of the user's text."""
+    """Capitalize the first letter of each word without changing the remaining text."""
     text = (value or "").strip()
     text = re.sub(
         r"(^|[\\s([{–—-])([a-z])",
@@ -66,7 +66,7 @@ def capitalize_words(value):
         text
     )
 
-    # Keep common finance abbreviations in their familiar uppercase form.
+    # Preserve common finance abbreviations.
     for acronym in ("upi", "atm", "neft", "imps", "rtgs", "emi", "pos", "sbi", "hdfc", "icici"):
         text = re.sub(rf"\\b{acronym}\\b", acronym.upper(), text, flags=re.IGNORECASE)
 
