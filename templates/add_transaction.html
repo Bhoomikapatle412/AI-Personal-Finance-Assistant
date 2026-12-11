@@ -8,7 +8,7 @@
 {% endblock %}
 {% block navbar %}{% endblock %}
 {% block content %}
-<div class="dashboard-layout transaction-layout transaction-shell">
+<div class="dashboard-layout transaction-layout transaction-shell manual-transaction-page">
     {% include "partials/app_sidebar.html" %}
     <main class="dashboard-main">
         <header class="dashboard-topbar transaction-topbar">
@@ -18,88 +18,97 @@
             </div>
             <div class="topbar-right"><span class="topbar-date"><i class="bi bi-shield-check"></i> Private financial workspace</span><div class="topbar-avatar">{{ current_user.full_name[:1]|upper }}</div></div>
         </header>
-        <div class="dashboard-content transaction-content">
+
+        <div class="dashboard-content transaction-content manual-transaction-content">
             <div class="transaction-form-heading">
                 <span class="section-eyebrow">TRANSACTION MANAGEMENT</span>
-                <h1>{{ "Update your transaction" if transaction else "Add a transaction" }}</h1>
-                <p>{{ "Make changes to the details below. Your existing record will be updated." if transaction else "Capture the details now and keep your financial records up to date." }}</p>
+                <h1>{{ "Update transaction details" if transaction else "Add a transaction" }}</h1>
+                <p>{{ "Edit the details and save your changes." if transaction else "Enter the details below. All fields are kept together for a quick entry." }}</p>
             </div>
 
-            <form method="POST" class="transaction-form-card">
-                <section class="transaction-form-section">
-                    <h2><i class="bi bi-card-text"></i> Basic information</h2>
-                    <p>Start with the amount and what this transaction was for.</p>
-                    <div class="transaction-form-grid">
-                        <label class="field-full">Description <span class="required-mark">*</span>
-                            <input type="text" id="description" name="description" maxlength="255"
-                                   value="{{ transaction.description if transaction else '' }}"
-                                   placeholder="e.g. Grocery shopping, monthly salary" required>
-                        </label>
-                        <label>Amount <span class="required-mark">*</span>
-                            <span class="transaction-amount-input"><span>₹</span>
-                                <input type="number" id="amount" name="amount" step="0.01" min="0.01" max="99999999.99"
-                                       value="{{ transaction.amount if transaction else '' }}" placeholder="0.00" required>
-                            </span>
-                        </label>
-                        <label>Category <span class="required-mark">*</span>
-                            <select id="category_id" name="category_id" required>
-                                <option value="">Choose a category</option>
-                                {% for category in categories %}
-                                <option value="{{ category.id }}" {% if transaction and transaction.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <label>Transaction type <span class="required-mark">*</span>
-                            <select id="entry_type" name="entry_type" required>
-                                {% for entry in entry_types %}
-                                <option value="{{ entry.value }}" {% if transaction and transaction.entry_type == entry %}selected{% elif not transaction and entry.value == 'Expense' %}selected{% endif %}>{{ entry.value }}</option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <label>Date <span class="required-mark">*</span>
-                            <input type="date" id="transaction_date" name="transaction_date"
-                                   value="{{ transaction.transaction_date.strftime('%Y-%m-%d') if transaction else '' }}"
-                                   data-default-today required>
-                        </label>
+            <form method="POST" class="transaction-form-card transaction-form-compact">
+                <div class="manual-form-card-heading">
+                    <div class="manual-form-heading-icon"><i class="bi bi-receipt"></i></div>
+                    <div>
+                        <h2>Transaction details</h2>
+                        <p>Fields marked <span class="required-mark">*</span> are required.</p>
                     </div>
-                </section>
-
-                <section class="transaction-form-section">
-                    <h2><i class="bi bi-credit-card"></i> Payment details</h2>
-                    <p>Choose how the money moved and add any helpful merchant information.</p>
-                    <div class="transaction-form-grid">
-                        <label>Payment method <span class="required-mark">*</span>
-                            <select id="payment_method" name="payment_method" required>
-                                {% for method in payment_methods %}
-                                <option value="{{ method.value }}" {% if transaction and transaction.payment_method == method %}selected{% elif not transaction and method.value == 'Cash' %}selected{% endif %}>{{ method.value }}</option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <label>Merchant
-                            <input type="text" id="merchant" name="merchant" maxlength="100"
-                                   value="{{ transaction.merchant if transaction and transaction.merchant else '' }}"
-                                   placeholder="e.g. Swiggy, Amazon, employer">
-                        </label>
-                        <label>Payment provider
-                            <input type="text" id="payment_provider" name="payment_provider" maxlength="100"
-                                   value="{{ transaction.payment_provider if transaction and transaction.payment_provider else '' }}"
-                                   placeholder="e.g. Google Pay, PhonePe">
-                        </label>
-                        <label class="field-full">Notes
-                            <textarea id="notes" name="notes" placeholder="Add a note or context (optional)">{{ transaction.notes if transaction and transaction.notes else '' }}</textarea>
-                        </label>
-                    </div>
-                </section>
-
-                <div class="transaction-form-actions">
-                    <a href="{{ url_for('transactions.transactions') }}" class="cancel-link">Cancel</a>
-                    <button type="submit" class="btn-dashboard btn-dashboard-primary">
-                        <i class="bi bi-check2-circle"></i> {{ "Save changes" if transaction else "Save transaction" }}
-                    </button>
                 </div>
-                <p class="transaction-form-hint"><i class="bi bi-lock"></i> Your transaction is saved securely to your personal account.</p>
+
+                <div class="transaction-form-grid manual-transaction-grid">
+                    <label class="field-full">Description <span class="required-mark">*</span>
+                        <input type="text" id="description" name="description" maxlength="255"
+                               value="{{ transaction.description if transaction else '' }}"
+                               placeholder="e.g. Grocery shopping, monthly salary"
+                               data-capitalize-words required>
+                    </label>
+
+                    <label>Amount <span class="required-mark">*</span>
+                        <span class="transaction-amount-input"><span>₹</span>
+                            <input type="number" id="amount" name="amount" step="0.01" min="0.01" max="99999999.99"
+                                   value="{{ transaction.amount if transaction else '' }}" placeholder="0.00" required>
+                        </span>
+                    </label>
+
+                    <label>Category <span class="required-mark">*</span>
+                        <select id="category_id" name="category_id" required>
+                            <option value="">Choose a category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if transaction and transaction.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>Transaction type <span class="required-mark">*</span>
+                        <select id="entry_type" name="entry_type" required>
+                            {% for entry in entry_types %}
+                            <option value="{{ entry.value }}" {% if transaction and transaction.entry_type == entry %}selected{% elif not transaction and entry.value == 'Expense' %}selected{% endif %}>{{ entry.value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>Date <span class="required-mark">*</span>
+                        <input type="date" id="transaction_date" name="transaction_date"
+                               value="{{ transaction.transaction_date.strftime('%Y-%m-%d') if transaction else '' }}"
+                               data-default-today required>
+                    </label>
+
+                    <label>Payment method <span class="required-mark">*</span>
+                        <select id="payment_method" name="payment_method" required>
+                            {% for method in payment_methods %}
+                            <option value="{{ method.value }}" {% if transaction and transaction.payment_method == method %}selected{% elif not transaction and method.value == 'Cash' %}selected{% endif %}>{{ method.value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>Merchant
+                        <input type="text" id="merchant" name="merchant" maxlength="100"
+                               value="{{ transaction.merchant if transaction and transaction.merchant else '' }}"
+                               placeholder="e.g. Swiggy, Amazon, employer">
+                    </label>
+
+                    <label>Payment provider
+                        <input type="text" id="payment_provider" name="payment_provider" maxlength="100"
+                               value="{{ transaction.payment_provider if transaction and transaction.payment_provider else '' }}"
+                               placeholder="e.g. Google Pay, PhonePe">
+                    </label>
+
+                    <label>Notes
+                        <textarea id="notes" name="notes" rows="1"
+                                  placeholder="Optional note or context">{{ transaction.notes if transaction and transaction.notes else '' }}</textarea>
+                    </label>
+                </div>
+
+                <div class="transaction-form-actions manual-form-actions">
+                    <p class="transaction-form-hint"><i class="bi bi-lock"></i> Saved securely to your personal account.</p>
+                    <div class="manual-form-buttons">
+                        <a href="{{ url_for('transactions.transactions') }}" class="cancel-link">Cancel</a>
+                        <button type="submit" class="btn-dashboard btn-dashboard-primary">
+                            <i class="bi bi-check2-circle"></i> {{ "Save changes" if transaction else "Save transaction" }}
+                        </button>
+                    </div>
+                </div>
             </form>
-            <footer class="transaction-page-footer"><span>Money Journal · Your money, better understood.</span><a href="{{ url_for('transactions.transactions') }}"><i class="bi bi-arrow-left"></i> Back to transactions</a></footer>
         </div>
     </main>
 </div>
