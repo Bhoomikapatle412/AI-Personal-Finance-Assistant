@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block body_class %}dashboard-page app-shell-page{% endblock %}
+
 {% block title %}Financial Reports | AI Personal Finance Assistant{% endblock %}
 
 {% block extra_css %}
@@ -57,10 +59,18 @@
         text-align: center;
     }
 </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 {% endblock %}
 
 
 {% block content %}
+<div class="dashboard-layout">
+    {% include "partials/app_sidebar.html" %}
+    <main class="dashboard-main">
+        {% set page_heading = "Reports" %}
+        {% include "partials/app_page_topbar.html" %}
+        <div class="dashboard-content app-page-content">
 
 {% set chart_category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
 {% set chart_payment_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
@@ -574,6 +584,9 @@
 
 </div>
 
+        </div>
+    </main>
+</div>
 {% endblock %}
 {% block extra_js %}
 
@@ -756,4 +769,5 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script src="{{ url_for('static', filename='js/app-shell.js') }}" defer></script>
 {% endblock %}
