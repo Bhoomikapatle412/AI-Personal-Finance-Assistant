@@ -393,7 +393,7 @@
 
                 {% if chart_category_breakdown %}
                     <div class="chart-container breakdown-chart-container doughnut-chart-container">
-                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending doughnut chart"></canvas>
+                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending pie chart"></canvas>
                     </div>
                 {% else %}
                     <div class="chart-empty-state">
@@ -414,7 +414,7 @@
 
                 {% if chart_payment_breakdown %}
                     <div class="chart-container breakdown-chart-container doughnut-chart-container">
-                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending doughnut chart"></canvas>
+                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending pie chart"></canvas>
                     </div>
                 {% else %}
                     <div class="chart-empty-state">
@@ -730,10 +730,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Shared doughnut-chart setup for spending breakdowns.
-    // The values represent gross expenses; refunds stay in the detail tables
-    // and in the net-expense calculations above.
-    function createSpendingDoughnut(canvasId, labels, values, colors, totalLabel) {
+    // Shared pie-chart setup for spending breakdowns.
+    // These charts use gross expense amounts. Refunds remain visible in the
+    // detail tables and continue to reduce net expenses in the report totals.
+    function createSpendingPie(canvasId, labels, values, colors) {
         const canvas = document.getElementById(canvasId);
         if (!canvas || typeof Chart === "undefined") return;
 
@@ -759,33 +759,8 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const centerTotalPlugin = {
-            id: "centerTotal_" + canvasId,
-            afterDraw: function(chart) {
-                const chartArea = chart.chartArea;
-                if (!chartArea) return;
-
-                const ctx = chart.ctx;
-                const centerX = (chartArea.left + chartArea.right) / 2;
-                const centerY = (chartArea.top + chartArea.bottom) / 2;
-
-                ctx.save();
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillStyle = "#788695";
-                ctx.font = "600 11px Inter, sans-serif";
-                ctx.fillText(totalLabel, centerX, centerY - 13);
-                ctx.fillStyle = "#101C2C";
-                ctx.font = "700 18px Inter, sans-serif";
-                ctx.fillText("₹" + total.toLocaleString("en-IN", {
-                    maximumFractionDigits: 2
-                }), centerX, centerY + 11);
-                ctx.restore();
-            }
-        };
-
         new Chart(canvas, {
-            type: "doughnut",
+            type: "pie",
             data: {
                 labels: labels,
                 datasets: [{
@@ -794,15 +769,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     backgroundColor: colors,
                     borderColor: "#FFFFFF",
                     borderWidth: 3,
-                    hoverOffset: 7,
-                    spacing: 2
+                    hoverOffset: 8
                 }]
             },
-            plugins: [centerTotalPlugin],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: "66%",
                 animation: { duration: 650 },
                 plugins: {
                     legend: {
@@ -853,13 +825,7 @@ document.addEventListener("DOMContentLoaded", function () {
         {% endfor %}
     ];
 
-    createSpendingDoughnut(
-        "categoryChart",
-        categoryLabels,
-        categoryValues,
-        categoryColors,
-        "TOTAL SPEND"
-    );
+    createSpendingPie("categoryChart", categoryLabels, categoryValues, categoryColors);
 
     const paymentLabels = [
         {% for item in chart_payment_breakdown %}
@@ -882,13 +848,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "#B3A26B"
     ];
 
-    createSpendingDoughnut(
-        "paymentMethodChart",
-        paymentLabels,
-        paymentValues,
-        paymentColors,
-        "TOTAL SPEND"
-    );
+    createSpendingPie("paymentMethodChart", paymentLabels, paymentValues, paymentColors);
 
 });
 </script>
