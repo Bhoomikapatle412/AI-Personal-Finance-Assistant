@@ -368,3 +368,82 @@
         scroll-behavior: auto !important; transition-duration: .01ms !important;
     }
 }
+
+/* ============================================================
+   FINAL ENTRY WORKSPACE POLISH
+   ============================================================ */
+.ai-entry-page .ai-entry-content { max-width:1120px; padding-top:24px; padding-bottom:20px; }
+.ai-entry-page .ai-page-heading { margin-bottom:17px; }
+.ai-entry-page .ai-page-heading h1 { margin:4px 0 5px; color:var(--tx-primary); font-size:clamp(26px,2.6vw,32px); font-weight:780; letter-spacing:-1.05px; }
+.ai-entry-page .ai-page-heading p { color:#687785; font-size:13px; }
+.ai-entry-form-card { padding:24px 26px 19px; border-color:#E1E9E4; box-shadow:0 12px 34px rgba(16,28,44,.065); }
+.ai-compose-heading { display:flex; align-items:center; gap:13px; margin-bottom:19px; }
+.ai-compose-icon { width:43px; height:43px; display:grid; place-items:center; flex:0 0 auto; border-radius:13px; background:#E5F5EE; color:#16866A; font-size:19px; }
+.ai-compose-heading h2 { margin:0 0 4px; color:#101C2C; font-size:16px; font-weight:750; }
+.ai-compose-heading p { margin:0; color:#71808D; font-size:11px; line-height:1.5; }
+.ai-review-badge { display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:8px 11px; border:1px solid #DCEDE3; border-radius:30px; background:#F5FAF7; color:#31765C; font-size:10px; font-weight:700; white-space:nowrap; }
+.ai-prompt-label { display:block; margin-bottom:8px; color:#243546; font-size:12px; font-weight:750; }
+.ai-entry-page .ai-prompt-input { display:block; min-height:158px; padding:17px 18px; border:1.5px solid #D5E0DA; border-radius:13px; background:#FBFDFC; color:#152536; font:550 16px/1.7 Inter,sans-serif; letter-spacing:.05px; resize:vertical; }
+.ai-entry-page .ai-prompt-input::placeholder { color:#87949F; opacity:1; font-size:14px; font-weight:400; }
+.ai-entry-page .ai-prompt-input:focus { border-color:#16866A; background:#FFFFFF; box-shadow:0 0 0 4px rgba(22,134,106,.11); }
+.ai-prompt-helper { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 16px; margin-top:8px; color:#778692; font-size:10px; }
+.ai-prompt-helper span:first-child { display:inline-flex; align-items:center; gap:6px; }
+.ai-prompt-helper i { color:#16866A; }
+.ai-entry-page .ai-prompt-chips { display:flex; flex-wrap:wrap; gap:8px; margin:13px 0 17px; }
+.ai-entry-page .ai-prompt-chip { min-height:34px; padding:7px 11px; display:inline-flex; align-items:center; gap:7px; border:1px solid #E0E9E3; border-radius:9px; background:#F8FBF9; color:#40584D; font-size:10px; font-weight:650; transition:background 160ms ease,border-color 160ms ease,transform 160ms ease; }
+.ai-entry-page .ai-prompt-chip:hover { border-color:#A9D3BC; background:#EDF8F1; color:#116B54; transform:translateY(-1px); }
+.ai-entry-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:13px; padding-top:16px; border-top:1px solid #EDF1EE; }
+.ai-entry-controls label { display:flex; flex-direction:column; gap:7px; min-width:0; color:#243546; font-size:11px; font-weight:700; }
+.ai-entry-controls select,.ai-entry-controls input { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #DDE5E0; border-radius:9px; background:#FFFFFF; color:#1D2D3D; font:13px Inter,sans-serif; }
+.ai-entry-controls select:focus,.ai-entry-controls input:focus { border-color:#16866A; outline:none; box-shadow:0 0 0 3px rgba(22,134,106,.10); }
+.ai-understand-button { min-height:44px !important; white-space:nowrap; }
+.ai-entry-security-note { display:flex; align-items:center; gap:7px; margin-top:13px; color:#798891; font-size:10px; }
+.ai-entry-security-note i { color:#16866A; }
+
+.manual-transaction-page .manual-transaction-content { max-width:1240px; padding-top:22px; padding-bottom:18px; }
+.manual-transaction-page .transaction-form-heading { margin-bottom:15px; }
+.manual-transaction-page .transaction-form-heading h1 { margin:4px 0 5px; font-size:clamp(25px,2.5vw,31px); }
+.manual-transaction-page .transaction-form-heading p { font-size:12px; }
+.transaction-form-compact { padding:20px 23px 17px; border-color:#E1E9E4; box-shadow:0 12px 34px rgba(16,28,44,.055); }
+.manual-form-card-heading { display:flex; align-items:center; gap:11px; margin-bottom:16px; }
+.manual-form-heading-icon { width:37px; height:37px; display:grid; place-items:center; border-radius:11px; background:#E5F5EE; color:#16866A; font-size:16px; }
+.manual-form-card-heading h2 { margin:0 0 3px; color:#101C2C; font-size:14px; font-weight:750; }
+.manual-form-card-heading p { margin:0; color:#788695; font-size:10px; }
+.manual-transaction-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px 14px; }
+.manual-transaction-grid label { gap:6px; color:#263748; font-size:10px; font-weight:700; }
+.manual-transaction-grid input,.manual-transaction-grid select,.manual-transaction-grid textarea { min-height:42px; padding:9px 11px; border-color:#DDE5E0; border-radius:9px; background:#FFFFFF; color:#1B2B3B; font-size:12px; }
+.manual-transaction-grid .field-full { grid-column:1/-1; }
+.manual-transaction-grid textarea { height:42px; min-height:42px; resize:none; line-height:1.5; }
+.manual-transaction-grid input:focus,.manual-transaction-grid select:focus,.manual-transaction-grid textarea:focus { border-color:#16866A; outline:none; box-shadow:0 0 0 3px rgba(22,134,106,.09); }
+.manual-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:16px; padding-top:13px; }
+.manual-form-actions .transaction-form-hint { margin:0; }
+.manual-form-buttons { display:flex; align-items:center; gap:10px; }
+.manual-form-buttons .cancel-link { text-decoration:none; }
+.manual-form-buttons .btn-dashboard { min-height:42px; }
+
+.ai-review-content .transaction-form-heading { margin-bottom:15px; }
+.ai-review-content .ai-review-card { max-width:900px; margin:0 auto; box-shadow:0 12px 34px rgba(16,28,44,.055); }
+.ai-review-content .ai-review-top { padding-top:17px; padding-bottom:17px; }
+.ai-review-content .ai-review-amount { padding-top:18px; padding-bottom:18px; }
+.ai-review-content .ai-review-detail { padding-top:10px; padding-bottom:10px; }
+
+@media (max-width:1100px) { .manual-transaction-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) {
+ .ai-entry-content,.manual-transaction-page .manual-transaction-content { padding-top:20px; }
+ .ai-entry-form-card { padding:19px; }
+ .ai-compose-heading { align-items:flex-start; }
+ .ai-review-badge { display:none; }
+ .ai-entry-page .ai-prompt-input { min-height:155px; font-size:15px; }
+ .ai-entry-controls { grid-template-columns:1fr 1fr; }
+ .ai-understand-button { grid-column:1/-1; width:100%; }
+}
+@media (max-width:560px) {
+ .ai-entry-page .ai-page-heading h1 { font-size:25px; }
+ .ai-prompt-helper { align-items:flex-start; flex-direction:column; }
+ .ai-entry-controls,.manual-transaction-grid { grid-template-columns:1fr; }
+ .manual-transaction-grid .field-full { grid-column:auto; }
+ .manual-form-actions { align-items:stretch; flex-direction:column; }
+ .manual-form-buttons { width:100%; flex-direction:column-reverse; align-items:stretch; }
+ .manual-form-buttons .btn-dashboard { justify-content:center; }
+ .manual-form-buttons .cancel-link { text-align:center; }
+}
