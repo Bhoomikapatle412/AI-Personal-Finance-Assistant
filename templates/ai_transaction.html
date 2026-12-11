@@ -1,115 +1,64 @@
 {% extends "base.html" %}
-
-{% block content %}
-
-<div class="container">
-
-    <h1>Add Transaction with AI</h1>
-
-    <p>
-        Describe your transaction naturally and let AI organize it for you.
-    </p>
-
-    <p><strong>Examples:</strong></p>
-
-    <ul>
-        <li>dosa 60</li>
-        <li>swiggy biryani 250</li>
-        <li>myntra shopping 421</li>
-        <li>recharge 30</li>
-        <li>pizza 240</li>
-        <li>salary 50000</li>
-    </ul>
-
-    <form
-        method="POST"
-        action="{{ url_for('transaction.ai_add_transaction') }}"
-    >
-
-        <div>
-
-            <label for="transaction_text">
-                What was the transaction?
-            </label>
-
-            <br>
-
-            <textarea
-                id="transaction_text"
-                name="transaction_text"
-                rows="5"
-                cols="50"
-                placeholder="Example: pizza 240"
-                required
-            ></textarea>
-
-        </div>
-
-        <br>
-
-        <div>
-
-            <label for="payment_method">
-                Payment Method
-            </label>
-
-            <br>
-
-            <select
-                id="payment_method"
-                name="payment_method"
-                required
-            >
-
-                {% for method in payment_methods %}
-
-                    <option
-                        value="{{ method.value }}"
-                        {% if method == payment_methods.OTHER %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ method.value }}
-                    </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-        <br>
-
-        <div>
-
-            <label for="transaction_date">
-                Date
-            </label>
-
-            <br>
-
-            <input
-                type="date"
-                id="transaction_date"
-                name="transaction_date"
-            >
-
-        </div>
-
-        <br>
-
-        <button type="submit">
-            Understand Transaction
-        </button>
-
-    </form>
-
-    <br>
-
-    <a href="{{ url_for('dashboard.dashboard') }}">
-        Back to Dashboard
-    </a>
-
-</div>
-
+{% block title %}AI Transaction Entry | Money Journal{% endblock %}
+{% block body_class %}transaction-app-page{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
 {% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="dashboard-layout transaction-layout transaction-shell">
+    {% include "partials/app_sidebar.html" %}
+    <main class="dashboard-main">
+        <header class="dashboard-topbar transaction-topbar">
+            <div class="topbar-left">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="dashboardSidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
+                <div><span class="topbar-label">YOUR FINANCIAL SPACE</span><h2>AI Entry</h2></div>
+            </div>
+            <div class="topbar-right"><span class="topbar-date"><i class="bi bi-stars"></i> AI-powered entry</span><div class="topbar-avatar">{{ current_user.full_name[:1]|upper }}</div></div>
+        </header>
+        <div class="dashboard-content transaction-content">
+            <div class="ai-page-heading">
+                <span class="section-eyebrow">SMART TRANSACTION ENTRY</span>
+                <h1>Let AI do the organizing.</h1>
+                <p>Describe what happened in everyday language. Review the details before anything is saved.</p>
+            </div>
+            <section class="ai-entry-hero">
+                <span class="ai-entry-hero-icon"><i class="bi bi-stars"></i></span>
+                <div><h2>Your finance assistant is ready</h2><p>Write a short description with the amount. AI will identify the transaction details and suggest a matching category.</p></div>
+            </section>
+            <form method="POST" action="{{ url_for('transaction.ai_add_transaction') }}" class="ai-entry-card">
+                <h2>What was the transaction?</h2>
+                <p class="helper-copy">Include the amount and a little context for a better result.</p>
+                <textarea id="transaction_text" name="transaction_text" class="ai-prompt-input"
+                          placeholder="For example: I spent ₹450 on dinner at a restaurant using UPI…" required></textarea>
+                <div class="ai-prompt-chips" aria-label="Example transaction prompts">
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Spent 450 on dinner using UPI">₹450 · Dinner</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Received monthly salary of 50000">₹50,000 · Salary</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 1299 for online shopping using debit card">₹1,299 · Shopping</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 299 for mobile recharge">₹299 · Recharge</button>
+                </div>
+                <div class="ai-form-grid">
+                    <label>Payment method
+                        <select id="payment_method" name="payment_method" required>
+                            {% for method in payment_methods %}
+                            <option value="{{ method.value }}" {% if method.value == 'Other' %}selected{% endif %}>{{ method.value }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Date
+                        <input type="date" id="transaction_date" name="transaction_date" data-default-today>
+                    </label>
+                </div>
+                <div class="ai-entry-submit">
+                    <button type="submit" class="btn-dashboard btn-dashboard-primary"><i class="bi bi-stars"></i> Understand transaction <i class="bi bi-arrow-right"></i></button>
+                </div>
+                <p class="transaction-form-hint"><i class="bi bi-shield-check"></i> AI suggestions are shown for your review. Nothing is saved until you confirm.</p>
+            </form>
+            <footer class="transaction-page-footer"><span>Money Journal · Your money, better understood.</span><a href="{{ url_for('transactions.transactions') }}"><i class="bi bi-arrow-left"></i> Back to transactions</a></footer>
+        </div>
+    </main>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/transactions.js') }}" defer></script>{% endblock %}
