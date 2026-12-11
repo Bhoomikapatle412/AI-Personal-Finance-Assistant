@@ -1,245 +1,104 @@
+
 {% extends "base.html" %}
 
-{% block body_class %}dashboard-page app-shell-page{% endblock %}
-
-{% block title %}Financial Reports | AI Personal Finance Assistant{% endblock %}
+{% block title %}Financial Analytics | Money Journal{% endblock %}
 
 {% block navbar %}{% endblock %}
 
+{% block body_class %}dashboard-page app-shell-page{% endblock %}
+
 {% block extra_css %}
-<style>
-    .report-header {
-        margin-bottom: 25px;
-    }
-
-    .report-card {
-        border: none;
-        border-radius: 14px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        height: 100%;
-    }
-
-    .metric-label {
-        color: #6c757d;
-        font-size: 0.9rem;
-        margin-bottom: 8px;
-    }
-
-    .metric-value {
-        font-size: 1.55rem;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-    }
-
-    .chart-container {
-        position: relative;
-        height: 320px;
-        min-height: 320px;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .breakdown-chart-container {
-        height: 340px;
-        min-height: 340px;
-    }
-
-    .chart-description {
-        margin: -9px 0 12px;
-        color: #788695;
-        font-size: 0.82rem;
-    }
-
-    .doughnut-chart-container {
-        max-width: 100%;
-        margin: 0 auto;
-    }
-
-    .chart-empty-state {
-        min-height: 290px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-        padding: 24px;
-        border: 1px dashed #DDE5E0;
-        border-radius: 12px;
-        background: #FAFCFA;
-        color: #788695;
-        text-align: center;
-    }
-
-    .chart-empty-state i {
-        color: #16866A;
-        font-size: 2rem;
-    }
-
-    .chart-empty-state strong {
-        color: #263B50;
-        font-size: 0.95rem;
-    }
-
-    .chart-empty-state span {
-        max-width: 300px;
-        font-size: 0.78rem;
-        line-height: 1.5;
-    }
-
-    .chart-container canvas {
-        display: block;
-        width: 100% !important;
-        height: 100% !important;
-    }
-
-    .section-title {
-        font-weight: 700;
-        margin-bottom: 18px;
-    }
-
-    .filter-card {
-        background: #fff;
-        border: none;
-        border-radius: 14px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .table th {
-        color: #6c757d;
-        font-size: 0.85rem;
-        white-space: nowrap;
-    }
-
-    .empty-state {
-        color: #6c757d;
-        padding: 35px 10px;
-        text-align: center;
-    }
-</style>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/financial_reports.css') }}">
 {% endblock %}
 
-
 {% block content %}
-<div class="dashboard-layout">
+<div class="dashboard-layout app-shell-layout">
     {% include "partials/app_sidebar.html" %}
-    <main class="dashboard-main">
+    <div class="dashboard-main">
         {% set page_heading = "Reports" %}
         {% include "partials/app_page_topbar.html" %}
         <div class="dashboard-content app-page-content">
 
-{# Charts and detail tables intentionally use the same report breakdowns. #}
 
-<div class="report-header d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <div>
-        <h2 class="fw-bold mb-1">Financial Reports</h2>
-        <p class="text-muted mb-0">
-            Understand your financial performance and spending patterns.
-        </p>
-    </div>
-</div>
+<main class="reports-page-container">
 
+    <!-- PAGE HEADER -->
 
-<!-- =====================================================
-     DATE FILTERS
-===================================================== -->
-
-<div class="card filter-card mb-4">
-    <div class="card-body">
-        <form method="GET" action="{{ url_for('financial_reports.financial_reports_page') }}">
-
-            <div class="row g-3 align-items-end">
-
-                <div class="col-md-3">
-                    <label for="start_date" class="form-label">
-                        Start Date
-                    </label>
-                    <input
-                        type="date"
-                        class="form-control"
-                        id="start_date"
-                        name="start_date"
-                        value="{{ start_date.isoformat() }}"
-                        required
-                    >
-                </div>
-
-                <div class="col-md-3">
-                    <label for="end_date" class="form-label">
-                        End Date
-                    </label>
-                    <input
-                        type="date"
-                        class="form-control"
-                        id="end_date"
-                        name="end_date"
-                        value="{{ end_date.isoformat() }}"
-                        required
-                    >
-                </div>
-
-                <div class="col-md-3">
-                    <label for="group_by" class="form-label">
-                        Reporting Frequency
-                    </label>
-                    <select
-                        class="form-select"
-                        id="group_by"
-                        name="group_by"
-                    >
-                        <option value="daily" {% if group_by == "daily" %}selected{% endif %}>
-                            Daily
-                        </option>
-                        <option value="monthly" {% if group_by == "monthly" %}selected{% endif %}>
-                            Monthly
-                        </option>
-                        <option value="quarterly" {% if group_by == "quarterly" %}selected{% endif %}>
-                            Quarterly
-                        </option>
-                        <option value="yearly" {% if group_by == "yearly" %}selected{% endif %}>
-                            Yearly
-                        </option>
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-primary w-100">
-                        Apply Filters
-                    </button>
-                </div>
-
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- =====================================================
-     FINANCIAL DATA EXPORT
-===================================================== -->
-
-<div class="card filter-card mb-4">
-    <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <section class="analytics-header">
         <div>
-            <h5 class="fw-bold mb-1">Export Financial Data</h5>
-            <p class="text-muted small mb-0">
-                Download your records for the selected reporting period:
-                {{ start_date.strftime("%d %b %Y") }} –
-                {{ end_date.strftime("%d %b %Y") }}.
-            </p>
+            <span class="analytics-eyebrow">MONEY JOURNAL / ANALYTICS</span>
+            <h1>Financial Overview</h1>
+            <p>Understand your money. Make better financial decisions.</p>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="analytics-period">
+            <span>REPORTING PERIOD</span>
+            <strong>
+                {{ start_date.strftime("%d %b %Y") }}
+                – {{ end_date.strftime("%d %b %Y") }}
+            </strong>
+        </div>
+    </section>
+
+
+    <!-- FILTERS AND EXPORTS -->
+
+    <section class="analytics-toolbar">
+
+        <form method="GET" action="{{ url_for('financial_reports.financial_reports_page') }}" class="analytics-filter-form">
+
+            <div class="filter-field">
+                <label for="start_date">From</label>
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ start_date.isoformat() }}"
+                    required
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="end_date">To</label>
+                <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    value="{{ end_date.isoformat() }}"
+                    required
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="group_by">Group by</label>
+                <select id="group_by" name="group_by">
+                    <option value="daily" {% if group_by == "daily" %}selected{% endif %}>Daily</option>
+                    <option value="monthly" {% if group_by == "monthly" %}selected{% endif %}>Monthly</option>
+                    <option value="quarterly" {% if group_by == "quarterly" %}selected{% endif %}>Quarterly</option>
+                    <option value="yearly" {% if group_by == "yearly" %}selected{% endif %}>Yearly</option>
+                </select>
+            </div>
+
+            <button type="submit" class="analytics-apply-btn">
+                Apply filters
+            </button>
+
+        </form>
+
+        <div class="analytics-export-actions">
             <a
                 href="{{ url_for(
                     'financial_exports.export_transactions_csv',
                     start_date=start_date.isoformat(),
                     end_date=end_date.isoformat()
                 ) }}"
-                class="btn btn-outline-success"
+                class="analytics-export-btn"
             >
-                <i class="bi bi-file-earmark-spreadsheet me-2"></i>
-                Export CSV
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                CSV
             </a>
 
             <a
@@ -248,607 +107,492 @@
                     start_date=start_date.isoformat(),
                     end_date=end_date.isoformat()
                 ) }}"
-                class="btn btn-danger"
+                class="analytics-export-btn export-pdf"
             >
-                <i class="bi bi-file-earmark-pdf me-2"></i>
-                Export PDF
+                <i class="bi bi-file-earmark-pdf"></i>
+                PDF
             </a>
         </div>
-    </div>
-</div>
+
+    </section>
 
 
-<!-- =====================================================
-     FINANCIAL SUMMARY
-===================================================== -->
+    <!-- MAIN FINANCIAL SNAPSHOT -->
 
-<h5 class="section-title">Financial Overview</h5>
+    <section class="financial-snapshot">
 
-<div class="row g-3 mb-4">
+        <div class="snapshot-primary">
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Total Income</div>
-                <div class="metric-value text-success">
-                    ₹{{ "{:,.2f}".format(summary.income) }}
+            <div class="snapshot-topline">
+                <span>NET CASH FLOW</span>
+                <span class="snapshot-indicator">
+                    {{ summary.transaction_count }} transactions analyzed
+                </span>
+            </div>
+
+            <div class="snapshot-main-value {% if summary.net_cash_flow < 0 %}negative{% endif %}">
+                ₹{{ "{:,.2f}".format(summary.net_cash_flow) }}
+            </div>
+
+            <p>
+                Your income after accounting for net expenses
+            </p>
+
+            <div class="snapshot-bottom">
+                <div>
+                    <span>Total income</span>
+                    <strong>₹{{ "{:,.2f}".format(summary.income) }}</strong>
+                </div>
+
+                <div>
+                    <span>Net expenses</span>
+                    <strong>₹{{ "{:,.2f}".format(summary.net_expenses) }}</strong>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Total Expenses</div>
-                <div class="metric-value text-danger">
-                    ₹{{ "{:,.2f}".format(summary.expenses) }}
+        </div>
+
+
+        <div class="snapshot-secondary">
+
+            <div class="snapshot-metric income-metric">
+                <div class="metric-heading">
+                    <span class="metric-dot"></span>
+                    Total income
                 </div>
+                <strong>₹{{ "{:,.2f}".format(summary.income) }}</strong>
+                <span>Money received</span>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Refunds Received</div>
-                <div class="metric-value text-primary">
-                    ₹{{ "{:,.2f}".format(summary.refunds) }}
+            <div class="snapshot-metric expense-metric">
+                <div class="metric-heading">
+                    <span class="metric-dot"></span>
+                    Total expenses
                 </div>
+                <strong>₹{{ "{:,.2f}".format(summary.expenses) }}</strong>
+                <span>Before refunds</span>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Net Expenses</div>
-                <div class="metric-value">
-                    ₹{{ "{:,.2f}".format(summary.net_expenses) }}
+            <div class="snapshot-metric savings-metric">
+                <div class="metric-heading">
+                    <span class="metric-dot"></span>
+                    Savings rate
                 </div>
+                <strong>{{ "{:.2f}".format(summary.savings_rate) }}%</strong>
+                <span>Financial savings rate</span>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Net Cash Flow</div>
-                <div class="metric-value {% if summary.net_cash_flow >= 0 %}text-success{% else %}text-danger{% endif %}">
-                    ₹{{ "{:,.2f}".format(summary.net_cash_flow) }}
+            <div class="snapshot-metric investment-metric">
+                <div class="metric-heading">
+                    <span class="metric-dot"></span>
+                    Investments
                 </div>
+                <strong>₹{{ "{:,.2f}".format(summary.investments) }}</strong>
+                <span>Total investments</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ADDITIONAL FINANCIAL METRICS -->
+
+    <section class="additional-metrics">
+
+        <div class="additional-metric">
+            <span>Refunds received</span>
+            <strong>₹{{ "{:,.2f}".format(summary.refunds) }}</strong>
+        </div>
+
+        <div class="additional-metric">
+            <span>Net expenses</span>
+            <strong>₹{{ "{:,.2f}".format(summary.net_expenses) }}</strong>
+        </div>
+
+        <div class="additional-metric">
+            <span>Savings</span>
+            <strong>₹{{ "{:,.2f}".format(summary.savings) }}</strong>
+        </div>
+
+        <div class="additional-metric">
+            <span>Loans</span>
+            <strong>₹{{ "{:,.2f}".format(summary.loans) }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- ANALYTICS SECTION -->
+
+    <section class="analytics-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="analytics-eyebrow">YOUR FINANCIAL ACTIVITY</span>
+                <h2>Spending analytics</h2>
+                <p>Explore how your money moves during this period.</p>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Savings Rate</div>
-                <div class="metric-value text-info">
-                    {{ "{:.2f}".format(summary.savings_rate) }}%
+
+        <!-- INCOME AND EXPENSE TREND -->
+
+        <div class="analytics-panel trend-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Income vs. Expenses</h3>
+                    <p>Track your financial activity over time.</p>
                 </div>
+                <span class="panel-tag">{{ group_by | capitalize }}</span>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Savings</div>
-                <div class="metric-value">
-                    ₹{{ "{:,.2f}".format(summary.savings) }}
+            {% if income_expense_trend %}
+                <div class="chart-container trend-chart-container">
+                    <canvas id="incomeExpenseChart"></canvas>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4 col-lg-3">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Investments</div>
-                <div class="metric-value">
-                    ₹{{ "{:,.2f}".format(summary.investments) }}
+            {% else %}
+                <div class="analytics-empty-state">
+                    No income or expense data available for this period.
                 </div>
-            </div>
+            {% endif %}
+
         </div>
-    </div>
-
-</div>
-<!-- =====================================================
-     INCOME VS EXPENSE TREND
-===================================================== -->
-
-<h5 class="section-title">Income vs. Expense Trends</h5>
-
-<div class="card report-card mb-4">
-    <div class="card-body">
-        {% if income_expense_trend %}
-            <div class="chart-container">
-                <canvas id="incomeExpenseChart"></canvas>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                No income or expense data available for this period.
-            </div>
-        {% endif %}
-    </div>
-</div>
 
 
-<!-- =====================================================
-     CATEGORY AND PAYMENT METHOD ANALYSIS
-===================================================== -->
+        <!-- CATEGORY AND PAYMENT ANALYSIS -->
 
-<div class="row g-4 mb-4">
+        <div class="analytics-chart-grid">
 
-    <div class="col-lg-6">
-        <div class="card report-card">
-            <div class="card-body">
-                <h5 class="section-title">Category-wise Spending</h5>
-                <p class="chart-description">How your expenses are distributed across categories.</p>
+            <div class="analytics-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Category-wise spending</h3>
+                        <p>See where your money goes.</p>
+                    </div>
+                </div>
 
                 {% if category_breakdown %}
-                    <div class="chart-container breakdown-chart-container doughnut-chart-container">
-                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending pie chart"></canvas>
+                    <div class="chart-container doughnut-chart-container">
+                        <canvas id="categoryChart"></canvas>
                     </div>
                 {% else %}
-                    <div class="chart-empty-state">
-                        <i class="bi bi-pie-chart" aria-hidden="true"></i>
-                        <strong>No category spending yet</strong>
-                        <span>Expense transactions with a category will appear here for this date range.</span>
+                    <div class="analytics-empty-state">
+                        No category spending available for this period.
                     </div>
                 {% endif %}
-            </div>
-        </div>
-    </div>
 
-    <div class="col-lg-6">
-        <div class="card report-card">
-            <div class="card-body">
-                <h5 class="section-title">Payment Method Breakdown</h5>
-                <p class="chart-description">Where your expense payments are coming from.</p>
+            </div>
+
+
+            <div class="analytics-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Payment methods</h3>
+                        <p>Understand how you pay.</p>
+                    </div>
+                </div>
 
                 {% if payment_method_breakdown %}
-                    <div class="chart-container breakdown-chart-container doughnut-chart-container">
-                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending pie chart"></canvas>
+                    <div class="chart-container doughnut-chart-container">
+                        <canvas id="paymentMethodChart"></canvas>
                     </div>
                 {% else %}
-                    <div class="chart-empty-state">
-                        <i class="bi bi-credit-card" aria-hidden="true"></i>
-                        <strong>No payment data yet</strong>
-                        <span>Expense transactions with a payment method will appear here for this date range.</span>
+                    <div class="analytics-empty-state">
+                        No payment method spending available for this period.
                     </div>
                 {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DETAILED FINANCIAL BREAKDOWN -->
+
+    <section class="analytics-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="analytics-eyebrow">TRANSACTION BREAKDOWN</span>
+                <h2>Where your money goes</h2>
+                <p>A detailed breakdown of your expenses and refunds.</p>
             </div>
         </div>
-    </div>
-
-</div>
 
 
-<!-- =====================================================
-     CATEGORY DETAILS
-===================================================== -->
+        <!-- CATEGORY TABLE -->
 
-<div class="card report-card mb-4">
-    <div class="card-body">
+        <div class="analytics-panel details-panel">
 
-        <h5 class="section-title">Category Expense Details</h5>
-
-        {% if category_breakdown %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Category</th>
-                            <th>Expenses</th>
-                            <th>Refunds</th>
-                            <th>Net Expenses</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for item in category_breakdown %}
-                        <tr>
-                            <td>
-                                {{ item.category_name }}
-                            </td>
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.expenses) }}
-                            </td>
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.refunds) }}
-                            </td>
-                            <td class="fw-semibold">
-                                ₹{{ "{:,.2f}".format(item.net_expenses) }}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                No category data available for this period.
-            </div>
-        {% endif %}
-
-    </div>
-</div>
-
-
-<!-- =====================================================
-     PAYMENT METHOD DETAILS
-===================================================== -->
-
-<div class="card report-card mb-4">
-    <div class="card-body">
-
-        <h5 class="section-title">Payment Method Details</h5>
-
-        {% if payment_method_breakdown %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Payment Method</th>
-                            <th>Expenses</th>
-                            <th>Refunds</th>
-                            <th>Net Expenses</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for item in payment_method_breakdown %}
-                        <tr>
-                            <td>{{ item.payment_method }}</td>
-                            <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
-                            <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
-                            <td class="fw-semibold">
-                                ₹{{ "{:,.2f}".format(item.net_expenses) }}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                No payment method data available.
-            </div>
-        {% endif %}
-
-    </div>
-</div>
-
-
-<!-- =====================================================
-     BUDGET VS ACTUAL
-===================================================== -->
-
-<div class="card report-card mb-4">
-    <div class="card-body">
-
-        <h5 class="section-title">Budget vs. Actual Spending</h5>
-
-        <p class="text-muted small">
-            This comparison includes only complete calendar months
-            within your selected date range.
-        </p>
-
-        {% if budget_comparison %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Month</th>
-                            <th>Category</th>
-                            <th>Budget</th>
-                            <th>Actual</th>
-                            <th>Remaining</th>
-                            <th>Usage</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for item in budget_comparison %}
-                        <tr>
-                            <td>
-                                {{ "%02d"|format(item.month) }}/{{ item.year }}
-                            </td>
-
-                            <td>{{ item.category_name }}</td>
-
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.budget_amount) }}
-                            </td>
-
-                            <td>
-                                ₹{{ "{:,.2f}".format(item.actual_amount) }}
-                            </td>
-
-                            <td class="{% if item.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
-                                ₹{{ "{:,.2f}".format(item.remaining) }}
-                            </td>
-
-                            <td style="min-width: 150px;">
-                                <div class="d-flex justify-content-between small mb-1">
-                                    <span>{{ "{:.1f}".format(item.percentage_used) }}%</span>
-
-                                    {% if item.is_over_budget %}
-                                        <span class="text-danger fw-semibold">
-                                            Over budget
-                                        </span>
-                                    {% endif %}
-                                </div>
-
-                                <div class="progress" style="height: 7px;">
-                                    <div
-                                        class="progress-bar {% if item.is_over_budget %}bg-danger{% else %}bg-success{% endif %}"
-                                        role="progressbar"
-                                        style="width: {{ [item.percentage_used, 100]|min }}%;"
-                                        aria-valuenow="{{ item.percentage_used }}"
-                                        aria-valuemin="0"
-                                        aria-valuemax="100"
-                                    ></div>
-                                </div>
-                            </td>
-
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                No complete-month budget data available for this date range.
-            </div>
-        {% endif %}
-
-    </div>
-</div>
-
-
-<!-- =====================================================
-     ADDITIONAL FINANCIAL DETAILS
-===================================================== -->
-
-<div class="row g-3 mb-4">
-
-    <div class="col-md-6">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Loans</div>
-                <div class="metric-value">
-                    ₹{{ "{:,.2f}".format(summary.loans) }}
+            <div class="panel-heading">
+                <div>
+                    <h3>Category expense details</h3>
+                    <p>Expense distribution across categories.</p>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6">
-        <div class="card report-card">
-            <div class="card-body">
-                <div class="metric-label">Transactions Analyzed</div>
-                <div class="metric-value">
-                    {{ summary.transaction_count }}
+            {% if category_breakdown %}
+
+                <div class="table-responsive">
+                    <table class="table analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Expenses</th>
+                                <th>Refunds</th>
+                                <th>Net expenses</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in category_breakdown %}
+                                <tr>
+                                    <td class="table-primary-value">
+                                        {{ item.category_name }}
+                                    </td>
+                                    <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
+                                    <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
+                                    <td class="table-primary-value">
+                                        ₹{{ "{:,.2f}".format(item.net_expenses) }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="analytics-empty-state">
+                    No category data available for this period.
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <!-- PAYMENT METHOD TABLE -->
+
+        <div class="analytics-panel details-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Payment method details</h3>
+                    <p>Expense distribution by payment method.</p>
                 </div>
             </div>
+
+            {% if payment_method_breakdown %}
+
+                <div class="table-responsive">
+                    <table class="table analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Payment method</th>
+                                <th>Expenses</th>
+                                <th>Refunds</th>
+                                <th>Net expenses</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in payment_method_breakdown %}
+                                <tr>
+                                    <td class="table-primary-value">
+                                        {{ item.payment_method }}
+                                    </td>
+                                    <td>₹{{ "{:,.2f}".format(item.expenses) }}</td>
+                                    <td>₹{{ "{:,.2f}".format(item.refunds) }}</td>
+                                    <td class="table-primary-value">
+                                        ₹{{ "{:,.2f}".format(item.net_expenses) }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="analytics-empty-state">
+                    No payment method data available.
+                </div>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- BUDGET PERFORMANCE -->
+
+    <section class="analytics-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="analytics-eyebrow">BUDGET TRACKING</span>
+                <h2>Budget vs. actual spending</h2>
+                <p>Compare your planned budget with actual spending.</p>
+            </div>
+        </div>
+
+
+        <div class="analytics-panel details-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Budget performance</h3>
+                    <p>
+                        This comparison includes only complete calendar months
+                        within your selected date range.
+                    </p>
+                </div>
+            </div>
+
+            {% if budget_comparison %}
+
+                <div class="table-responsive">
+                    <table class="table analytics-table budget-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Category</th>
+                                <th>Budget</th>
+                                <th>Actual</th>
+                                <th>Remaining</th>
+                                <th>Usage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in budget_comparison %}
+                                <tr>
+                                    <td>
+                                        {{ "%02d"|format(item.month) }}/{{ item.year }}
+                                    </td>
+
+                                    <td class="table-primary-value">
+                                        {{ item.category_name }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "{:,.2f}".format(item.budget_amount) }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "{:,.2f}".format(item.actual_amount) }}
+                                    </td>
+
+                                    <td class="{% if item.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        ₹{{ "{:,.2f}".format(item.remaining) }}
+                                    </td>
+
+                                    <td class="budget-usage-cell">
+
+                                        <div class="budget-usage-label">
+                                            <span>
+                                                {{ "{:.1f}".format(item.percentage_used) }}%
+                                            </span>
+
+                                            {% if item.is_over_budget %}
+                                                <span class="text-danger">
+                                                    Over budget
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="progress analytics-progress">
+                                            <div
+                                                class="progress-bar {% if item.is_over_budget %}bg-danger{% else %}bg-success{% endif %}"
+                                                role="progressbar"
+                                                style="width: {{ [item.percentage_used, 100]|min }}%;"
+                                                aria-valuenow="{{ item.percentage_used }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100"
+                                            ></div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="analytics-empty-state">
+                    No complete-month budget data available for this date range.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- REPORT FOOTER -->
+
+    <footer class="analytics-footer">
+        <div>
+            <strong>Money Journal</strong>
+            <span>Your money, better understood.</span>
+        </div>
+
+        <span>{{ summary.transaction_count }} transactions analyzed</span>
+    </footer>
+
+</main>
+
         </div>
     </div>
-
-</div>
-
-        </div>
-    </main>
 </div>
 {% endblock %}
+
+
 {% block extra_js %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% set category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
+{% set payment_method_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const chartFont = {
-        family: "system-ui, sans-serif"
-    };
-
-    // Income vs Expense Chart
-    const incomeExpenseCanvas = document.getElementById(
-        "incomeExpenseChart"
-    );
-
-    if (incomeExpenseCanvas) {
-
-        new Chart(incomeExpenseCanvas, {
-            type: "bar",
-
-            data: {
-                labels: [
-                    {% for item in income_expense_trend %}
-                        {{ item.period|tojson }}{% if not loop.last %},{% endif %}
-                    {% endfor %}
-                ],
-
-                datasets: [
-                    {
-                        label: "Income",
-
-                        data: [
-                            {% for item in income_expense_trend %}
-                                {{ item.income|float|tojson }}{% if not loop.last %},{% endif %}
-                            {% endfor %}
-                        ],
-
-                        backgroundColor: "#198754",
-                        borderRadius: 5
-                    },
-
-                    {
-                        label: "Expenses",
-
-                        data: [
-                            {% for item in income_expense_trend %}
-                                {{ item.net_expenses|float|tojson }}{% if not loop.last %},{% endif %}
-                            {% endfor %}
-                        ],
-
-                        backgroundColor: "#dc3545",
-                        borderRadius: 5
-                    }
-                ]
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    legend: {
-                        position: "top"
-                    }
-                },
-
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-
-
-    // Shared pie-chart setup for spending breakdowns.
-    // These charts use gross expense amounts. Refunds remain visible in the
-    // detail tables and continue to reduce net expenses in the report totals.
-    function createSpendingPie(canvasId, labels, values, colors) {
-        const canvas = document.getElementById(canvasId);
-        if (!canvas || typeof Chart === "undefined") return;
-
-        const numericValues = values.map(function(value) {
-            const parsed = Number(value);
-            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-        });
-
-        const total = numericValues.reduce(function(sum, value) {
-            return sum + value;
-        }, 0);
-
-        if (!labels.length || total <= 0) {
-            const container = canvas.closest(".chart-container");
-            if (container) {
-                container.innerHTML =
-                    '<div class="chart-empty-state">' +
-                    '<i class="bi bi-pie-chart" aria-hidden="true"></i>' +
-                    '<strong>No spending data for this period</strong>' +
-                    '<span>Try another date range or add an expense transaction.</span>' +
-                    '</div>';
-            }
-            return;
-        }
-
-        new Chart(canvas, {
-            type: "pie",
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: "Expenses",
-                    data: numericValues,
-                    backgroundColor: colors,
-                    borderColor: "#FFFFFF",
-                    borderWidth: 3,
-                    hoverOffset: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 650 },
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        align: "center",
-                        labels: {
-                            usePointStyle: true,
-                            pointStyle: "circle",
-                            boxWidth: 8,
-                            boxHeight: 8,
-                            padding: 16,
-                            color: "#526170",
-                            font: {
-                                family: "Inter, sans-serif",
-                                size: 11
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const amount = Number(context.raw || 0);
-                                const share = total > 0 ? (amount / total) * 100 : 0;
-                                return " ₹" + amount.toLocaleString("en-IN", {
-                                    maximumFractionDigits: 2
-                                }) + " (" + share.toFixed(1) + "%)";
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    const categoryLabels = [
-        {% for item in category_breakdown %}
-            {{ item.category_name|tojson }}{% if not loop.last %},{% endif %}
+<script id="financial-report-data" type="application/json">
+{
+    "trend": [
+        {% for item in income_expense_trend %}
+        {
+            "period": {{ item.period | tojson }},
+            "income": {{ item.income | float | tojson }},
+            "net_expenses": {{ item.net_expenses | float | tojson }}
+        }{% if not loop.last %},{% endif %}
         {% endfor %}
-    ];
-    const categoryValues = [
+    ],
+    "categories": [
         {% for item in category_breakdown %}
-            {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
+        {
+            "category_name": {{ item.category_name | tojson }},
+            "expenses": {{ item.expenses | float | tojson }},
+            "color": {{ item.color | tojson }}
+        }{% if not loop.last %},{% endif %}
         {% endfor %}
-    ];
-    const categoryColors = [
-        {% for item in category_breakdown %}
-            {{ (item.color or '#16866A')|tojson }}{% if not loop.last %},{% endif %}
-        {% endfor %}
-    ];
-
-    createSpendingPie("categoryChart", categoryLabels, categoryValues, categoryColors);
-
-    const paymentLabels = [
+    ],
+    "paymentMethods": [
         {% for item in payment_method_breakdown %}
-            {{ item.payment_method|tojson }}{% if not loop.last %},{% endif %}
+        {
+            "payment_method": {{ item.payment_method | tojson }},
+            "expenses": {{ item.expenses | float | tojson }}
+        }{% if not loop.last %},{% endif %}
         {% endfor %}
-    ];
-    const paymentValues = [
-        {% for item in payment_method_breakdown %}
-            {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
-        {% endfor %}
-    ];
-    const paymentColors = [
-        "#16866A",
-        "#263B50",
-        "#E6A34B",
-        "#DC716D",
-        "#5279A8",
-        "#65A88A",
-        "#8C78B8",
-        "#B3A26B"
-    ];
-
-    createSpendingPie("paymentMethodChart", paymentLabels, paymentValues, paymentColors);
-
-});
+    ]
+}
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/financial_reports_workspace.js') }}"></script>
 
 <script src="{{ url_for('static', filename='js/app-shell.js') }}" defer></script>
 {% endblock %}
