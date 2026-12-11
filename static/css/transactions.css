@@ -286,8 +286,23 @@
     .transaction-app-page .dashboard-sidebar { transform: translateX(-100%); }
     .transaction-app-page .dashboard-sidebar.sidebar-open { transform: translateX(0); }
     .transaction-app-page .sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; }
-    .transaction-app-page .sidebar-overlay { display: block; }
-    .transaction-app-page .sidebar-overlay:not(.overlay-visible) { pointer-events: none; }
+    .transaction-app-page .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(16, 28, 44, 0.42);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 280ms ease, visibility 280ms ease;
+    }
+    .transaction-app-page .sidebar-overlay.overlay-visible {
+        opacity: 1;
+        visibility: visible;
+    }
+    .transaction-app-page.sidebar-is-open {
+        overflow: hidden;
+    }
     .transaction-app-page .dashboard-content { padding-left: 24px; padding-right: 24px; }
 }
 @media (max-width: 760px) {
