@@ -129,10 +129,10 @@
         {% include "partials/app_page_topbar.html" %}
         <div class="dashboard-content app-page-content">
 
-{# Pie charts represent gross spending. Refunds remain visible in the detail tables
-   and continue to reduce net expenses in the financial report calculations. #}
-{% set chart_category_breakdown = category_breakdown | selectattr("expenses", "gt", 0) | list %}
-{% set chart_payment_breakdown = payment_method_breakdown | selectattr("expenses", "gt", 0) | list %}
+{# Pass the complete breakdowns to JavaScript. The chart helper filters
+   non-positive expense amounts itself, avoiding Jinja Decimal comparison issues. #}
+{% set chart_category_breakdown = category_breakdown %}
+{% set chart_payment_breakdown = payment_method_breakdown %}
 
 <div class="report-header d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
