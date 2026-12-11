@@ -557,9 +557,6 @@
 
 {% block extra_js %}
 
-{% set category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
-{% set payment_method_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
-
 <script id="financial-report-data" type="application/json">
 {
     "trend": [
