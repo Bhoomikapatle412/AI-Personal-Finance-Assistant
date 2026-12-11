@@ -86,7 +86,11 @@ def transactions():
 
     # Summary totals intentionally use the same filtered results as the table.
     income = sum(
-        (Decimal(str(item.amount)) for item in transaction_list if item.entry_type == EntryType.INCOME),
+        (
+            Decimal(str(item.amount))
+            for item in transaction_list
+            if item.entry_type in (EntryType.INCOME, EntryType.REFUND)
+        ),
         Decimal("0"),
     )
     expenses = sum(
