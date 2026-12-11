@@ -1,25 +1,27 @@
-
 import csv
 import io
 
 from datetime import date, datetime
 from decimal import Decimal
+from xml.sax.saxutils import escape
 
 from sqlalchemy.orm import joinedload
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.graphics.charts.piecharts import Pie
+from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
     Spacer,
     Table,
+    LongTable,
     TableStyle,
-    PageBreak,
-    KeepTogether
+    PageBreak
 )
 
 from models import Ledger
@@ -154,25 +156,6 @@ def generate_transactions_csv(user_id, start_date, end_date):
 # ------------------------------------------------------------
 # PDF HELPERS
 # ------------------------------------------------------------
-
-from xml.sax.saxutils import escape
-
-from reportlab.graphics.charts.piecharts import Pie
-from reportlab.graphics.shapes import Drawing, Rect, String
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Table,
-    LongTable,
-    TableStyle,
-    PageBreak,
-    KeepTogether
-)
 
 
 NAVY = colors.HexColor("#101C2C")
