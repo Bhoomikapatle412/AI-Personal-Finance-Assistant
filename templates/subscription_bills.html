@@ -3,11 +3,24 @@
 
 {% block title %}Subscriptions & Bills | Money Journal{% endblock %}
 
+{% block navbar %}{% endblock %}
+
+{% block body_class %}dashboard-page app-shell-page{% endblock %}
+
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 <link rel="stylesheet" href="{{ url_for('static', filename='css/subscription_bills.css') }}">
 {% endblock %}
 
 {% block content %}
+<div class="dashboard-layout app-shell-layout">
+    {% include "partials/app_sidebar.html" %}
+    <div class="dashboard-main">
+        {% set page_heading = "Subscriptions & Bills" %}
+        {% include "partials/app_page_topbar.html" %}
+        <div class="dashboard-content app-page-content">
 <div class="subscriptions-page">
 
     <!-- PAGE HEADER -->
@@ -538,9 +551,13 @@
     </div>
 </div>
 
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/subscription_bills.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/app-shell.js') }}" defer></script>
 {% endblock %}

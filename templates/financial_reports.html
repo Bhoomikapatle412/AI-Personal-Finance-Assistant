@@ -3,14 +3,25 @@
 
 {% block title %}Financial Analytics | Money Journal{% endblock %}
 
+{% block navbar %}{% endblock %}
+
+{% block body_class %}dashboard-page app-shell-page{% endblock %}
+
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 <link rel="stylesheet" href="{{ url_for('static', filename='css/financial_reports.css') }}">
 {% endblock %}
 
 {% block content %}
+<div class="dashboard-layout app-shell-layout">
+    {% include "partials/app_sidebar.html" %}
+    <div class="dashboard-main">
+        {% set page_heading = "Reports" %}
+        {% include "partials/app_page_topbar.html" %}
+        <div class="dashboard-content app-page-content">
 
-{% set chart_category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
-{% set chart_payment_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
 
 <main class="reports-page-container">
 
@@ -263,13 +274,13 @@
                     </div>
                 </div>
 
-                {% if chart_category_breakdown %}
+                {% if category_breakdown %}
                     <div class="chart-container doughnut-chart-container">
                         <canvas id="categoryChart"></canvas>
                     </div>
                 {% else %}
                     <div class="analytics-empty-state">
-                        No positive net category spending available.
+                        No category spending available for this period.
                     </div>
                 {% endif %}
 
@@ -285,13 +296,13 @@
                     </div>
                 </div>
 
-                {% if chart_payment_breakdown %}
+                {% if payment_method_breakdown %}
                     <div class="chart-container doughnut-chart-container">
                         <canvas id="paymentMethodChart"></canvas>
                     </div>
                 {% else %}
                     <div class="analytics-empty-state">
-                        No positive net spending by payment method available.
+                        No payment method spending available for this period.
                     </div>
                 {% endif %}
 
@@ -538,13 +549,13 @@
 
 </main>
 
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 
 {% block extra_js %}
-
-{% set chart_category_breakdown = category_breakdown | selectattr("net_expenses", "gt", 0) | list %}
-{% set chart_payment_breakdown = payment_method_breakdown | selectattr("net_expenses", "gt", 0) | list %}
 
 <script id="financial-report-data" type="application/json">
 {
@@ -558,19 +569,19 @@
         {% endfor %}
     ],
     "categories": [
-        {% for item in chart_category_breakdown %}
+        {% for item in category_breakdown %}
         {
             "category_name": {{ item.category_name | tojson }},
-            "net_expenses": {{ item.net_expenses | float | tojson }},
+            "expenses": {{ item.expenses | float | tojson }},
             "color": {{ item.color | tojson }}
         }{% if not loop.last %},{% endif %}
         {% endfor %}
     ],
     "paymentMethods": [
-        {% for item in chart_payment_breakdown %}
+        {% for item in payment_method_breakdown %}
         {
             "payment_method": {{ item.payment_method | tojson }},
-            "net_expenses": {{ item.net_expenses | float | tojson }}
+            "expenses": {{ item.expenses | float | tojson }}
         }{% if not loop.last %},{% endif %}
         {% endfor %}
     ]
@@ -578,6 +589,7 @@
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="{{ url_for('static', filename='js/financial_reports.js') }}"></script>
+<script src="{{ url_for('static', filename='js/financial_reports_workspace.js') }}"></script>
 
+<script src="{{ url_for('static', filename='js/app-shell.js') }}" defer></script>
 {% endblock %}
