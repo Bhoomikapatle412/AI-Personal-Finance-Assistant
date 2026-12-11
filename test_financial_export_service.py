@@ -20,12 +20,10 @@ from services.financial_export_service import (
 class TestFinancialExportService(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
-
-        self.app.config.update(
-            TESTING=True,
-            SQLALCHEMY_DATABASE_URI="sqlite://"
-        )
+        self.app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://"
+        })
 
         self.app_context = self.app.app_context()
         self.app_context.push()

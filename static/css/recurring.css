@@ -1,0 +1,791 @@
+
+/* =========================================================
+   MONEY JOURNAL — RECURRING TRANSACTIONS
+   ========================================================= */
+
+:root {
+    --rec-navy: #101C2C;
+    --rec-slate: #263B50;
+    --rec-emerald: #16866A;
+    --rec-mint: #65D6A3;
+    --rec-ivory: #F4F3ED;
+    --rec-white: #FFFFFF;
+    --rec-text: #202D3A;
+    --rec-muted: #788695;
+    --rec-border: #E4E9E7;
+    --rec-warning: #E6A34B;
+    --rec-danger: #DC716D;
+    --rec-radius: 18px;
+    --rec-shadow: 0 5px 22px rgba(16, 28, 44, 0.06);
+}
+
+/* =========================================================
+   PAGE LAYOUT
+   ========================================================= */
+
+.recurring-page {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px 30px 48px;
+    color: var(--rec-text);
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.recurring-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.recurring-header-content {
+    max-width: 700px;
+}
+
+.recurring-eyebrow,
+.recurring-section-eyebrow {
+    display: inline-block;
+    color: var(--rec-emerald);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.recurring-header h1 {
+    color: var(--rec-navy);
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin-bottom: 8px;
+}
+
+.recurring-header p {
+    color: var(--rec-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.recurring-add-btn {
+    min-height: 46px;
+    padding: 10px 19px !important;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.recurring-page .btn {
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 650;
+    transition: all 0.2s ease;
+}
+
+.recurring-page .btn-primary {
+    color: var(--rec-white);
+    background: var(--rec-emerald);
+    border-color: var(--rec-emerald);
+}
+
+.recurring-page .btn-primary:hover,
+.recurring-page .btn-primary:focus-visible {
+    color: var(--rec-white);
+    background: #116D56;
+    border-color: #116D56;
+    transform: translateY(-1px);
+}
+
+.recurring-page .btn-outline-primary {
+    color: var(--rec-emerald);
+    border-color: var(--rec-emerald);
+}
+
+.recurring-page .btn-outline-primary:hover {
+    color: var(--rec-white);
+    background: var(--rec-emerald);
+    border-color: var(--rec-emerald);
+}
+
+/* =========================================================
+   OVERVIEW CARDS
+   ========================================================= */
+
+.recurring-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.recurring-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 142px;
+    padding: 23px;
+    background: var(--rec-white);
+    border: 1px solid var(--rec-border);
+    border-radius: var(--rec-radius);
+    box-shadow: var(--rec-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recurring-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 26px rgba(16, 28, 44, 0.09);
+}
+
+.recurring-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    font-size: 0.61rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+.stat-icon-navy {
+    color: var(--rec-navy);
+    background: #E9EEF4;
+}
+
+.stat-icon-emerald {
+    color: #116D56;
+    background: #E2F4EC;
+}
+
+.stat-icon-warning {
+    color: #98601D;
+    background: #FBF0DF;
+}
+
+.recurring-stat-card p {
+    color: var(--rec-muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.recurring-stat-card h3 {
+    color: var(--rec-navy);
+    font-size: 1.8rem;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    margin: 0 0 3px;
+}
+
+.recurring-stat-card > div:last-child > span {
+    color: var(--rec-muted);
+    font-size: 0.75rem;
+}
+
+/* =========================================================
+   MAIN SECTION
+   ========================================================= */
+
+.recurring-section {
+    padding: 25px;
+    background: var(--rec-white);
+    border: 1px solid var(--rec-border);
+    border-radius: var(--rec-radius);
+    box-shadow: var(--rec-shadow);
+}
+
+.recurring-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 23px;
+}
+
+.recurring-section-eyebrow {
+    margin-bottom: 7px;
+}
+
+.recurring-section-header h2 {
+    color: var(--rec-navy);
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+}
+
+.recurring-section-header p {
+    color: var(--rec-muted);
+    font-size: 0.86rem;
+    margin: 0;
+}
+
+.process-due-btn {
+    min-height: 42px;
+    padding: 9px 15px !important;
+}
+
+/* =========================================================
+   SEARCH AND FILTERS
+   ========================================================= */
+
+.recurring-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.recurring-search {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 480px;
+}
+
+.recurring-search .search-icon {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    z-index: 1;
+    color: var(--rec-muted);
+    font-size: 1.35rem;
+    line-height: 1;
+    transform: translateY(-55%);
+    pointer-events: none;
+}
+
+.recurring-search .form-control {
+    min-height: 43px;
+    padding: 10px 13px 10px 40px;
+}
+
+.recurring-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.recurring-filters .form-select {
+    width: 155px;
+    min-height: 43px;
+}
+
+/* =========================================================
+   FORM ELEMENTS
+   ========================================================= */
+
+.recurring-page .form-control,
+.recurring-page .form-select,
+#recurringModal .form-control,
+#recurringModal .form-select {
+    color: var(--rec-text);
+    background-color: var(--rec-white);
+    border: 1px solid #DCE4DF;
+    border-radius: 9px;
+    font-size: 0.88rem;
+}
+
+.recurring-page .form-control:focus,
+.recurring-page .form-select:focus,
+#recurringModal .form-control:focus,
+#recurringModal .form-select:focus {
+    border-color: var(--rec-emerald);
+    box-shadow: 0 0 0 3px rgba(22, 134, 106, 0.12);
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.recurring-table-wrapper {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rec-border);
+    border-radius: 12px;
+}
+
+.recurring-table {
+    min-width: 850px;
+    margin-bottom: 0;
+}
+
+.recurring-table thead th {
+    padding: 15px 16px;
+    color: var(--rec-muted);
+    background: #F5F8F6;
+    border-bottom: 1px solid var(--rec-border);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.recurring-table tbody td {
+    padding: 16px;
+    color: var(--rec-text);
+    border-color: var(--rec-border);
+    font-size: 0.86rem;
+    vertical-align: middle;
+}
+
+.recurring-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.recurring-table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+.recurring-table tbody tr:hover {
+    background: #FAFCFA;
+}
+
+.recurring-description {
+    color: var(--rec-navy);
+    font-size: 0.89rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+}
+
+.recurring-merchant {
+    display: block;
+    color: var(--rec-muted);
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+}
+
+.recurring-amount {
+    color: var(--rec-navy);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.recurring-type {
+    color: var(--rec-slate);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.recurring-date {
+    color: var(--rec-text);
+    white-space: nowrap;
+}
+
+.recurring-table .badge {
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+}
+
+.recurring-table .badge.bg-success {
+    color: #13724F !important;
+    background: #E4F5ED !important;
+}
+
+.recurring-table .badge.bg-warning {
+    color: #98601D !important;
+    background: #FBF0DF !important;
+}
+
+.recurring-table .badge.bg-danger {
+    color: #B64F4B !important;
+    background: #FCEAE8 !important;
+}
+
+.recurring-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.recurring-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+}
+
+.recurring-actions .btn-outline-primary {
+    color: var(--rec-emerald);
+    border-color: #B9DCCF;
+}
+
+.recurring-actions .btn-outline-primary:hover {
+    color: white;
+    background: var(--rec-emerald);
+    border-color: var(--rec-emerald);
+}
+
+.recurring-actions .btn-outline-warning {
+    color: #98601D;
+    border-color: #EBD2A8;
+}
+
+.recurring-actions .btn-outline-warning:hover {
+    color: #70440F;
+    background: #FBF0DF;
+    border-color: #EBD2A8;
+}
+
+.recurring-actions .btn-outline-danger {
+    color: #B64F4B;
+    border-color: #EBC7C4;
+}
+
+.recurring-actions .btn-outline-danger:hover {
+    color: white;
+    background: #C75D58;
+    border-color: #C75D58;
+}
+
+/* =========================================================
+   LOADING STATE
+   ========================================================= */
+
+.recurring-loading {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.recurring-loading .spinner-border {
+    width: 30px;
+    height: 30px;
+    color: var(--rec-emerald);
+}
+
+.recurring-loading p {
+    margin: 13px 0 0;
+    color: var(--rec-muted);
+    font-size: 0.88rem;
+}
+
+/* =========================================================
+   EMPTY STATES
+   ========================================================= */
+
+.recurring-empty {
+    padding: 55px 22px;
+    text-align: center;
+    background: #FBFCFB;
+    border: 1px dashed #C8D5CE;
+    border-radius: 13px;
+}
+
+.recurring-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 17px;
+    border-radius: 15px;
+    color: var(--rec-emerald);
+    background: #E4F5ED;
+    font-size: 1.7rem;
+    font-weight: 600;
+}
+
+.recurring-empty h3 {
+    color: var(--rec-navy);
+    font-size: 1.1rem;
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.recurring-empty p {
+    max-width: 430px;
+    margin: 0 auto 19px;
+    color: var(--rec-muted);
+    font-size: 0.87rem;
+    line-height: 1.65;
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+
+#recurringModal .modal-content,
+#confirmActionModal .modal-content {
+    overflow: hidden;
+    border: 1px solid var(--rec-border);
+    border-radius: 17px;
+    box-shadow: 0 15px 45px rgba(16, 28, 44, 0.15);
+}
+
+#recurringModal .modal-header,
+#confirmActionModal .modal-header {
+    padding: 21px 24px;
+    background: #F8FAF8;
+    border-bottom: 1px solid var(--rec-border);
+}
+
+#recurringModal .modal-title,
+#confirmActionModal .modal-title {
+    color: var(--rec-navy);
+    font-size: 1.1rem;
+    font-weight: 750;
+}
+
+.modal-eyebrow {
+    display: block;
+    color: var(--rec-emerald);
+    font-size: 0.67rem;
+    font-weight: 750;
+    letter-spacing: 1.3px;
+    margin-bottom: 5px;
+}
+
+#recurringModal .modal-body,
+#confirmActionModal .modal-body {
+    padding: 24px;
+}
+
+#recurringModal .modal-footer,
+#confirmActionModal .modal-footer {
+    padding: 16px 24px;
+    background: #FAFBFA;
+    border-top: 1px solid var(--rec-border);
+}
+
+#recurringModal .form-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--rec-text);
+    font-size: 0.84rem;
+    font-weight: 650;
+}
+
+#recurringModal .form-label > span:first-child:not(.optional-label) {
+    color: var(--rec-danger);
+}
+
+#recurringModal .optional-label {
+    color: var(--rec-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+#recurringModal .form-control,
+#recurringModal .form-select {
+    min-height: 43px;
+    padding: 9px 12px;
+}
+
+.form-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--rec-muted);
+    font-size: 0.75rem;
+}
+
+.form-note {
+    padding: 12px 14px;
+    color: var(--rec-muted);
+    background: #F3F8F5;
+    border-left: 3px solid var(--rec-emerald);
+    border-radius: 5px;
+    font-size: 0.8rem;
+    line-height: 1.55;
+}
+
+#confirmActionMessage {
+    color: var(--rec-text);
+    font-size: 0.91rem;
+    line-height: 1.65;
+}
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+#alertContainer {
+    scroll-margin-top: 20px;
+}
+
+#alertContainer .alert {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.87rem;
+}
+
+#alertContainer .alert-success {
+    color: #176447;
+    background: #E4F5ED;
+}
+
+#alertContainer .alert-danger {
+    color: #A8433F;
+    background: #FCEAE8;
+}
+
+#alertContainer .alert-warning {
+    color: #885719;
+    background: #FBF0DF;
+}
+
+/* =========================================================
+   RESPONSIVE — TABLET
+   ========================================================= */
+
+@media (max-width: 992px) {
+    .recurring-page {
+        padding: 27px 22px 40px;
+    }
+
+    .recurring-stat-card {
+        padding: 19px;
+        gap: 13px;
+    }
+
+    .recurring-stat-card h3 {
+        font-size: 1.6rem;
+    }
+
+    .recurring-section {
+        padding: 21px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .recurring-page {
+        padding: 23px 17px 35px;
+    }
+
+    .recurring-header {
+        align-items: flex-start;
+        margin-bottom: 24px;
+    }
+
+    .recurring-header h1 {
+        font-size: 1.7rem;
+    }
+
+    .recurring-add-btn {
+        width: 100%;
+    }
+
+    .recurring-overview {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .recurring-stat-card {
+        min-height: 112px;
+        padding: 17px;
+    }
+
+    .recurring-stat-icon {
+        width: 43px;
+        height: 43px;
+    }
+
+    .recurring-stat-card h3 {
+        font-size: 1.5rem;
+    }
+
+    .recurring-section {
+        padding: 17px;
+    }
+
+    .recurring-section-header {
+        align-items: flex-start;
+    }
+
+    .process-due-btn {
+        width: 100%;
+    }
+
+    .recurring-toolbar {
+        align-items: stretch;
+    }
+
+    .recurring-search {
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .recurring-filters {
+        width: 100%;
+    }
+
+    .recurring-filters .form-select {
+        flex: 1;
+        width: 50%;
+        min-width: 0;
+    }
+
+    #recurringModal .modal-body {
+        padding: 19px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE — SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+    .recurring-page {
+        padding: 20px 13px 30px;
+    }
+
+    .recurring-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .recurring-section {
+        padding: 14px;
+    }
+
+    .recurring-section-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .recurring-filters {
+        flex-direction: column;
+    }
+
+    .recurring-filters .form-select {
+        width: 100%;
+    }
+
+    .recurring-empty {
+        padding: 40px 15px;
+    }
+
+    #recurringModal .modal-header,
+    #confirmActionModal .modal-header {
+        padding: 18px;
+    }
+
+    #recurringModal .modal-body,
+    #confirmActionModal .modal-body {
+        padding: 18px;
+    }
+
+    #recurringModal .modal-footer,
+    #confirmActionModal .modal-footer {
+        padding: 14px 18px;
+    }
+}

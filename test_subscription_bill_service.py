@@ -1,5 +1,6 @@
 
 import unittest
+
 from datetime import date
 from unittest.mock import patch
 
@@ -19,11 +20,10 @@ from services.subscription_bill_service import (
 class TestSubscriptionBillService(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
-        self.app.config.update(
-            TESTING=True,
-            SQLALCHEMY_DATABASE_URI="sqlite://",
-        )
+        self.app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        })
 
         self.app_context = self.app.app_context()
         self.app_context.push()

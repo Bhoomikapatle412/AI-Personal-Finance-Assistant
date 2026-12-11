@@ -1,0 +1,423 @@
+
+document.addEventListener("DOMContentLoaded", () => {
+    const categorySelect = document.getElementById("category_id");
+    const monthSelect = document.getElementById("month");
+    const yearSelect = document.getElementById("year");
+    const budgetForm = document.getElementById("budgetForm");
+    const budgetList = document.getElementById("budgetList");
+    const message = document.getElementById("message");
+
+    const deleteModal = document.getElementById("deleteBudgetModal");
+    const cancelDeleteButton = document.getElementById("cancelDeleteBudget");
+    const confirmDeleteButton = document.getElementById("confirmDeleteBudget");
+
+    if (!budgetForm) return;
+
+    const now = new Date();
+
+    const monthNames = [
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    ];
+
+    let budgets = [];
+    let selectedBudgetId = null;
+    let previousFocusedElement = null;
+
+    const currency = value =>
+        new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2
+        }).format(Number(value) || 0);
+
+    const escapeHTML = value =>
+        String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    function showMessage(text, type = "success") {
+        message.innerHTML = `
+            <div class="budget-alert budget-alert-${type}" role="alert">
+                ${escapeHTML(text)}
+            </div>
+        `;
+    }
+
+    function clearMessage() {
+        message.innerHTML = "";
+    }
+
+    function initializeDates() {
+        monthNames.forEach((name, index) => {
+            monthSelect.add(new Option(name, index + 1));
+        });
+
+        monthSelect.value = now.getMonth() + 1;
+
+        for (
+            let year = now.getFullYear() - 1;
+            year <= now.getFullYear() + 2;
+            year++
+        ) {
+            yearSelect.add(new Option(year, year));
+        }
+
+        yearSelect.value = now.getFullYear();
+    }
+
+    async function fetchJSON(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong.");
+        }
+
+        return data;
+    }
+
+    async function loadCategories() {
+        const categories = await fetchJSON("/transactions/categories");
+
+        categorySelect.innerHTML =
+            '<option value="">Select Category</option>';
+
+        categories.forEach(category => {
+            categorySelect.add(
+                new Option(category.name, category.id)
+            );
+        });
+    }
+
+    async function loadBudgets() {
+        budgetList.innerHTML =
+            '<p class="budget-loading">Loading budgets...</p>';
+
+        const params = new URLSearchParams({
+            month: monthSelect.value,
+            year: yearSelect.value
+        });
+
+        try {
+            const [overview, savedBudgets] = await Promise.all([
+                fetchJSON(`/budgets/overview?${params}`),
+                fetchJSON(`/budgets/?${params}`)
+            ]);
+
+            budgets = overview.map(item => {
+                const saved = savedBudgets.find(
+                    budget => budget.id === item.id
+                );
+
+                return {
+                    ...item,
+                    amount: saved ? saved.amount : item.budget
+                };
+            });
+
+            renderBudgets();
+        } catch (error) {
+            budgetList.innerHTML = `
+                <div class="budget-empty">
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+        }
+    }
+
+    function renderBudgets() {
+        if (!budgets.length) {
+            budgetList.innerHTML = `
+                <div class="budget-empty">
+                    <h3>No budgets yet</h3>
+                    <p>Set category-wise spending limits to manage your money better.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const totalBudget = budgets.reduce(
+            (sum, item) => sum + Number(item.budget), 0
+        );
+
+        const totalSpent = budgets.reduce(
+            (sum, item) => sum + Number(item.spent), 0
+        );
+
+        const remaining = totalBudget - totalSpent;
+
+        budgetList.innerHTML = `
+            <section class="budget-summary-grid">
+                <article class="budget-summary-card">
+                    <span>Total Budget</span>
+                    <strong>${currency(totalBudget)}</strong>
+                </article>
+
+                <article class="budget-summary-card">
+                    <span>Total Spent</span>
+                    <strong>${currency(totalSpent)}</strong>
+                </article>
+
+                <article class="budget-summary-card">
+                    <span>${remaining < 0 ? "Over Budget" : "Remaining"}</span>
+                    <strong class="${remaining < 0 ? "budget-danger-text" : ""}">
+                        ${currency(Math.abs(remaining))}
+                    </strong>
+                </article>
+            </section>
+
+            <div class="budget-list-heading">
+                <h3>Category Budgets</h3>
+                <span>${budgets.length} categories</span>
+            </div>
+
+            <section class="budget-grid">
+                ${budgets.map(renderBudgetCard).join("")}
+            </section>
+        `;
+    }
+
+    function renderBudgetCard(item) {
+        const percentage = Number(item.percentage) || 0;
+        const progressWidth = Math.min(percentage, 100);
+
+        const statusLabels = {
+            within: "Within Budget",
+            warning: "Near Limit",
+            exceeded: "Exceeded"
+        };
+
+        return `
+            <article class="budget-card">
+                <div class="budget-card-heading">
+                    <div>
+                        <h4>${escapeHTML(item.category)}</h4>
+                        <span class="budget-status status-${item.status}">
+                            ${statusLabels[item.status] || "Within Budget"}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="budget-amount">
+                    <strong>${currency(item.spent)}</strong>
+                    <span>of ${currency(item.budget)}</span>
+                </div>
+
+                <div class="budget-progress">
+                    <div class="budget-progress-track">
+                        <div
+                            class="budget-progress-fill progress-${item.status}"
+                            style="width: ${progressWidth}%"
+                        ></div>
+                    </div>
+                    <span>${percentage.toFixed(1)}%</span>
+                </div>
+
+                <div class="budget-remaining">
+                    ${Number(item.remaining) < 0
+                        ? `<span class="budget-danger-text">${currency(Math.abs(item.remaining))} over budget</span>`
+                        : `<span>${currency(item.remaining)} remaining</span>`
+                    }
+                </div>
+
+                <div class="budget-card-actions">
+                    <button
+                        type="button"
+                        class="budget-edit-btn"
+                        data-edit="${item.id}"
+                    >Edit</button>
+
+                    <button
+                        type="button"
+                        class="budget-delete-btn"
+                        data-delete="${item.id}"
+                    >Delete</button>
+                </div>
+            </article>
+        `;
+    }
+
+    // Open custom delete modal
+    function openDeleteModal(budgetId) {
+        selectedBudgetId = budgetId;
+        previousFocusedElement = document.activeElement;
+
+        deleteModal.classList.add("is-open");
+        deleteModal.setAttribute("aria-hidden", "false");
+
+        document.body.classList.add("budget-modal-open");
+
+        confirmDeleteButton.disabled = false;
+        confirmDeleteButton.textContent = "Delete Budget";
+
+        confirmDeleteButton.focus();
+    }
+
+    // Close custom delete modal
+    function closeDeleteModal() {
+        deleteModal.classList.remove("is-open");
+        deleteModal.setAttribute("aria-hidden", "true");
+
+        document.body.classList.remove("budget-modal-open");
+
+        selectedBudgetId = null;
+
+        if (previousFocusedElement) {
+            previousFocusedElement.focus();
+            previousFocusedElement = null;
+        }
+    }
+
+    budgetForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        clearMessage();
+
+        const payload = {
+            category_id: categorySelect.value,
+            amount: document.getElementById("amount").value,
+            month: monthSelect.value,
+            year: yearSelect.value
+        };
+
+        const submitButton = budgetForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        submitButton.disabled = true;
+
+        try {
+            const result = await fetchJSON("/budgets/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            showMessage(result.message);
+            resetForm();
+            await loadBudgets();
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    budgetList.addEventListener("click", event => {
+        const editButton = event.target.closest("[data-edit]");
+        const deleteButton = event.target.closest("[data-delete]");
+
+        if (editButton) {
+            const budget = budgets.find(
+                item => item.id === Number(editButton.dataset.edit)
+            );
+
+            if (!budget) return;
+
+            categorySelect.value = budget.category_id;
+            document.getElementById("amount").value = budget.amount;
+
+            budgetForm.querySelector('button[type="submit"]').textContent =
+                "Update Budget";
+
+            budgetForm.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            clearMessage();
+        }
+
+        if (deleteButton) {
+            openDeleteModal(Number(deleteButton.dataset.delete));
+        }
+    });
+
+    // Cancel button
+    cancelDeleteButton.addEventListener("click", closeDeleteModal);
+
+    // Click outside modal
+    deleteModal.addEventListener("click", event => {
+        if (event.target.closest("[data-close-modal]")) {
+            closeDeleteModal();
+        }
+    });
+
+    // Escape key
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            deleteModal.classList.contains("is-open")
+        ) {
+            closeDeleteModal();
+        }
+    });
+
+    // Confirm deletion
+    confirmDeleteButton.addEventListener("click", async () => {
+        if (!selectedBudgetId) return;
+
+        const budgetId = selectedBudgetId;
+
+        confirmDeleteButton.disabled = true;
+        confirmDeleteButton.textContent = "Deleting...";
+
+        try {
+            const result = await fetchJSON(`/budgets/${budgetId}`, {
+                method: "DELETE"
+            });
+
+            closeDeleteModal();
+            showMessage(result.message);
+            await loadBudgets();
+
+        } catch (error) {
+            closeDeleteModal();
+            showMessage(error.message, "error");
+
+        } finally {
+            confirmDeleteButton.disabled = false;
+            confirmDeleteButton.textContent = "Delete Budget";
+        }
+    });
+
+    function resetForm() {
+        budgetForm.reset();
+        categorySelect.value = "";
+
+        budgetForm.querySelector('button[type="submit"]').textContent =
+            "Save Budget";
+    }
+
+    monthSelect.addEventListener("change", async () => {
+        resetForm();
+        clearMessage();
+        await loadBudgets();
+    });
+
+    yearSelect.addEventListener("change", async () => {
+        resetForm();
+        clearMessage();
+        await loadBudgets();
+    });
+
+    async function initialize() {
+        initializeDates();
+
+        try {
+            await loadCategories();
+            await loadBudgets();
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    initialize();
+});

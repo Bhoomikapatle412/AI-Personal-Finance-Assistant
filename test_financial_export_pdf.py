@@ -18,12 +18,10 @@ from services.financial_export_service import (
 class TestFinancialExportPDF(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
-
-        self.app.config.update(
-            TESTING=True,
-            SQLALCHEMY_DATABASE_URI="sqlite://"
-        )
+        self.app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        })
 
         self.app_context = self.app.app_context()
         self.app_context.push()
@@ -115,15 +113,8 @@ class TestFinancialExportPDF(unittest.TestCase):
             date(2026, 1, 31)
         )
 
-        self.assertIn(
-            b"Financial Statement",
-            pdf_content
-        )
-
-        self.assertIn(
-            b"AI Personal Finance Assistant",
-            pdf_content
-        )
+        self.assertIn(b"Financial Statement", pdf_content)
+        self.assertIn(b"AI Personal Finance Assistant", pdf_content)
 
     def test_generates_pdf_without_transactions(self):
         pdf_content = generate_financial_report_pdf(
@@ -154,9 +145,6 @@ class TestFinancialExportPDF(unittest.TestCase):
             date(2026, 1, 31)
         )
 
-        # ReportLab's default PDF output stores text in
-        # content streams, so we verify user isolation through
-        # the underlying transaction retrieval service separately.
         from services.financial_export_service import (
             get_export_transactions
         )
