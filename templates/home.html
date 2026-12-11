@@ -36,24 +36,16 @@
 
             <div class="hero-actions">
 
-                {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('dashboard.dashboard') }}"
-                       class="landing-btn landing-btn-primary">
-                        Open Dashboard
-                        <span aria-hidden="true">→</span>
-                    </a>
-                {% else %}
-                    <a href="{{ url_for('auth.register') }}"
-                       class="landing-btn landing-btn-primary">
-                        Get Started
-                        <span aria-hidden="true">→</span>
-                    </a>
+                <a href="{{ url_for('auth.register') }}"
+                   class="landing-btn landing-btn-primary">
+                    Get Started
+                    <span aria-hidden="true">→</span>
+                </a>
 
-                    <a href="{{ url_for('auth.login') }}"
-                       class="landing-btn landing-btn-secondary">
-                        Sign In
-                    </a>
-                {% endif %}
+                <a href="{{ url_for('auth.login') }}"
+                   class="landing-btn landing-btn-secondary">
+                    Sign In
+                </a>
 
             </div>
 
