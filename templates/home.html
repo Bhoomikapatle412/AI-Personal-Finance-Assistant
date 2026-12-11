@@ -1,139 +1,191 @@
+
 {% extends "base.html" %}
 
 {% block title %}Money Journal | Your Money, Better Understood{% endblock %}
-{% block body_class %}landing-body{% endblock %}
 
-{% block navbar %}
-<header class="landing-header">
-    <a href="{{ url_for('home.home') }}" class="landing-brand" aria-label="Money Journal home">
-        <span class="landing-brand-mark">MJ</span>
-        <span>Money Journal</span>
-    </a>
-
-    <nav class="landing-header-actions" aria-label="Account navigation">
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('dashboard.dashboard') }}" class="landing-nav-primary">
-                Open Dashboard <span aria-hidden="true">→</span>
-            </a>
-        {% else %}
-            <a href="{{ url_for('auth.login') }}" class="landing-nav-secondary">Sign in</a>
-            <a href="{{ url_for('auth.register') }}" class="landing-nav-primary">
-                Get started <span aria-hidden="true">→</span>
-            </a>
-        {% endif %}
-    </nav>
-</header>
-{% endblock %}
+{% block navbar %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 {% endblock %}
 
 {% block content %}
-<main class="landing-page">
-    <section class="landing-hero" aria-labelledby="landing-title">
-        <div class="hero-content">
-            <span class="hero-eyebrow">
-                <span class="eyebrow-dot" aria-hidden="true"></span>
-                PERSONAL FINANCE, SIMPLIFIED
-            </span>
 
-            <h1 id="landing-title">
+<main class="landing-page">
+
+    <!-- HERO SECTION -->
+    <section class="landing-hero">
+
+        <div class="hero-content">
+
+            <div class="hero-eyebrow">
+                <span class="eyebrow-dot"></span>
+                SMARTER PERSONAL FINANCE
+            </div>
+
+            <h1>
                 Your money,<br>
                 <span>better understood.</span>
             </h1>
 
             <p class="hero-description">
-                Track spending, organize transactions, and understand your finances
-                with one simple, AI-powered workspace.
+                Managing money shouldn't feel complicated.
+                Track expenses, understand spending habits, and
+                organize your finances with the help of AI.
             </p>
 
             <div class="hero-actions">
+
                 {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('dashboard.dashboard') }}" class="landing-btn landing-btn-primary">
-                        Open Dashboard <span aria-hidden="true">→</span>
+                    <a href="{{ url_for('dashboard.dashboard') }}"
+                       class="landing-btn landing-btn-primary">
+                        Open Dashboard
+                        <span aria-hidden="true">→</span>
                     </a>
                 {% else %}
-                    <a href="{{ url_for('auth.register') }}" class="landing-btn landing-btn-primary">
-                        Create your account <span aria-hidden="true">→</span>
+                    <a href="{{ url_for('auth.register') }}"
+                       class="landing-btn landing-btn-primary">
+                        Get Started
+                        <span aria-hidden="true">→</span>
                     </a>
-                    <a href="{{ url_for('auth.login') }}" class="landing-btn landing-btn-secondary">
-                        Sign in
+
+                    <a href="{{ url_for('auth.login') }}"
+                       class="landing-btn landing-btn-secondary">
+                        Sign In
                     </a>
                 {% endif %}
+
             </div>
+
+            <div class="hero-note">
+                <span class="hero-note-icon">✓</span>
+                A simpler way to stay on top of your money.
+            </div>
+
         </div>
 
-        <div class="hero-visual" aria-label="Illustrative preview of the Money Journal dashboard">
+
+        <!-- DASHBOARD PREVIEW -->
+        <div class="hero-visual">
+
             <div class="dashboard-preview">
+
                 <div class="preview-header">
+
                     <div>
                         <span class="preview-label">MONEY JOURNAL</span>
-                        <h2>Your overview</h2>
+                        <h3>Your Overview</h3>
                     </div>
-                    <span class="preview-period">SAMPLE</span>
+
+                    <div class="preview-avatar">MJ</div>
+
                 </div>
+
 
                 <div class="preview-balance-card">
-                    <span class="preview-card-label">TOTAL BALANCE</span>
-                    <strong>₹48,250.00</strong>
-                    <span class="preview-balance-note">Illustrative dashboard preview</span>
+
+                    <span class="preview-card-label">
+                        TOTAL BALANCE
+                    </span>
+
+                    <h2>₹48,250.00</h2>
+
+                    <div class="preview-balance-footer">
+                        <span>Illustrative dashboard preview</span>
+                        <span class="preview-growth">+12.8%</span>
+                    </div>
+
                 </div>
 
+
                 <div class="preview-stat-grid">
+
                     <div class="preview-stat">
+                        <span class="stat-icon income-icon">↗</span>
                         <span class="stat-label">Income</span>
                         <strong>₹32,000</strong>
                     </div>
+
                     <div class="preview-stat">
+                        <span class="stat-icon expense-icon">↙</span>
                         <span class="stat-label">Expenses</span>
                         <strong>₹12,450</strong>
                     </div>
+
                 </div>
 
+
                 <div class="preview-transactions">
+
                     <div class="preview-section-heading">
-                        <strong>Recent activity</strong>
-                        <span>Sample entries</span>
+                        <strong>Recent Transactions</strong>
+                        <span>Sample</span>
                     </div>
 
                     <div class="preview-transaction">
-                        <span class="transaction-symbol food-symbol">F</span>
-                        <span class="transaction-info">
-                            <strong>Food &amp; Dining</strong>
-                            <small>Today · UPI</small>
-                        </span>
+                        <div class="transaction-symbol food-symbol">F</div>
+                        <div class="transaction-info">
+                            <strong>Food & Dining</strong>
+                            <span>Today · UPI</span>
+                        </div>
                         <strong class="transaction-amount">−₹250</strong>
                     </div>
 
                     <div class="preview-transaction">
-                        <span class="transaction-symbol shopping-symbol">S</span>
-                        <span class="transaction-info">
+                        <div class="transaction-symbol shopping-symbol">S</div>
+                        <div class="transaction-info">
                             <strong>Shopping</strong>
-                            <small>Yesterday · UPI</small>
-                        </span>
+                            <span>Yesterday · UPI</span>
+                        </div>
                         <strong class="transaction-amount">−₹899</strong>
                     </div>
 
                     <div class="preview-transaction">
-                        <span class="transaction-symbol income-symbol">I</span>
-                        <span class="transaction-info">
-                            <strong>Monthly income</strong>
-                            <small>Yesterday · Bank</small>
-                        </span>
-                        <strong class="transaction-amount income-amount">+₹15,000</strong>
+                        <div class="transaction-symbol income-symbol">I</div>
+                        <div class="transaction-info">
+                            <strong>Monthly Income</strong>
+                            <span>Yesterday · Bank</span>
+                        </div>
+                        <strong class="transaction-amount income-amount">
+                            +₹15,000
+                        </strong>
                     </div>
+
+                </div>
+
+            </div>
+
+            <div class="floating-note">
+                <span class="floating-note-icon">✦</span>
+                <div>
+                    <strong>AI-powered insights</strong>
+                    <span>Understand your spending</span>
                 </div>
             </div>
+
         </div>
+
     </section>
+
+
+    <!-- MINIMAL FOOTER -->
+    <footer class="landing-footer">
+
+        <div class="footer-brand">
+            <div class="footer-logo">MJ</div>
+
+            <div>
+                <strong>Money Journal</strong>
+                <span>Your money, better understood.</span>
+            </div>
+        </div>
+
+        <p class="footer-copyright">
+            © {{ 2026 }} Money Journal. All rights reserved.
+        </p>
+
+    </footer>
+
 </main>
 
-<footer class="landing-footer">
-    <a href="{{ url_for('home.home') }}" class="footer-brand">
-        <span class="footer-logo">MJ</span>
-        <strong>Money Journal</strong>
-    </a>
-    <span>© 2026 Money Journal</span>
-</footer>
 {% endblock %}
