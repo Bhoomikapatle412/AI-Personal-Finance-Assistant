@@ -19,21 +19,21 @@
            class="sidebar-link {% if request.endpoint in ['transaction.ai_add_transaction', 'transaction.ai_confirm_transaction'] %}active{% endif %}">
             <i class="bi bi-stars" aria-hidden="true"></i><span>AI Entry</span>
         </a>
-        <a href="/budgets/page" class="sidebar-link">
+        <a href="/budgets/page" class="sidebar-link {% if request.endpoint == 'budget.budget_page' %}active{% endif %}">
             <i class="bi bi-wallet2" aria-hidden="true"></i><span>Budgets</span>
         </a>
-        <a href="/recurring/page" class="sidebar-link">
+        <a href="/recurring/page" class="sidebar-link {% if request.endpoint == 'recurring.recurring_page' %}active{% endif %}">
             <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Recurring</span>
         </a>
 
         <div class="sidebar-section-label sidebar-section-spaced">FINANCIAL PLANNING</div>
-        <a href="{{ url_for('financial_goals.financial_goals_page') }}" class="sidebar-link">
+        <a href="{{ url_for('financial_goals.financial_goals_page') }}" class="sidebar-link {% if request.endpoint == 'financial_goals.financial_goals_page' %}active{% endif %}">
             <i class="bi bi-bullseye" aria-hidden="true"></i><span>Financial Goals</span>
         </a>
-        <a href="{{ url_for('subscription_bills.subscription_bills_page') }}" class="sidebar-link">
+        <a href="{{ url_for('subscription_bills.subscription_bills_page') }}" class="sidebar-link {% if request.endpoint == 'subscription_bills.subscription_bills_page' %}active{% endif %}">
             <i class="bi bi-receipt" aria-hidden="true"></i><span>Subscriptions &amp; Bills</span>
         </a>
-        <a href="{{ url_for('financial_reports.financial_reports_page') }}" class="sidebar-link">
+        <a href="{{ url_for('financial_reports.financial_reports_page') }}" class="sidebar-link {% if request.endpoint == 'financial_reports.financial_reports_page' %}active{% endif %}">
             <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reports</span>
         </a>
     </nav>
