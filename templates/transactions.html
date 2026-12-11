@@ -62,7 +62,7 @@
                     <strong class="{% if summary.net >= 0 %}amount-income{% else %}amount-expense{% endif %}">
                         {% if summary.net < 0 %}−{% else %}+{% endif %}₹{{ "{:,.2f}".format(summary.net|abs|float) }}
                     </strong>
-                    <small>Income minus expenses</small>
+                    <small>Income and refunds minus expenses</small>
                 </article>
                 <article class="transaction-stat-card">
                     <div class="transaction-stat-heading"><span>Transactions</span><span class="transaction-stat-icon count"><i class="bi bi-receipt"></i></span></div>
@@ -145,7 +145,7 @@
                                 <td data-label="Date"><span class="transaction-date">{{ transaction.transaction_date.strftime('%d %b %Y') }}</span></td>
                                 <td data-label="Transaction">
                                     <div class="transaction-description-cell">
-                                        <span class="transaction-row-icon"><i class="bi bi-receipt"></i></span>
+                                        <span class="transaction-row-icon"><i class="bi {{ transaction.category.icon if transaction.category else 'bi-receipt' }}"></i></span>
                                         <span><strong>{{ transaction.description }}</strong>
                                             <small>{{ transaction.merchant or transaction.payment_provider or 'Personal transaction' }}</small>
                                         </span>
