@@ -129,10 +129,7 @@
         {% include "partials/app_page_topbar.html" %}
         <div class="dashboard-content app-page-content">
 
-{# Pass the complete breakdowns to JavaScript. The chart helper filters
-   non-positive expense amounts itself, avoiding Jinja Decimal comparison issues. #}
-{% set chart_category_breakdown = category_breakdown %}
-{% set chart_payment_breakdown = payment_method_breakdown %}
+{# Charts and detail tables intentionally use the same report breakdowns. #}
 
 <div class="report-header d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
@@ -391,7 +388,7 @@
                 <h5 class="section-title">Category-wise Spending</h5>
                 <p class="chart-description">How your expenses are distributed across categories.</p>
 
-                {% if chart_category_breakdown %}
+                {% if category_breakdown %}
                     <div class="chart-container breakdown-chart-container doughnut-chart-container">
                         <canvas id="categoryChart" role="img" aria-label="Category-wise spending pie chart"></canvas>
                     </div>
@@ -412,7 +409,7 @@
                 <h5 class="section-title">Payment Method Breakdown</h5>
                 <p class="chart-description">Where your expense payments are coming from.</p>
 
-                {% if chart_payment_breakdown %}
+                {% if payment_method_breakdown %}
                     <div class="chart-container breakdown-chart-container doughnut-chart-container">
                         <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending pie chart"></canvas>
                     </div>
@@ -810,17 +807,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const categoryLabels = [
-        {% for item in chart_category_breakdown %}
+        {% for item in category_breakdown %}
             {{ item.category_name|tojson }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
     const categoryValues = [
-        {% for item in chart_category_breakdown %}
+        {% for item in category_breakdown %}
             {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
     const categoryColors = [
-        {% for item in chart_category_breakdown %}
+        {% for item in category_breakdown %}
             {{ (item.color or '#16866A')|tojson }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
@@ -828,12 +825,12 @@ document.addEventListener("DOMContentLoaded", function () {
     createSpendingPie("categoryChart", categoryLabels, categoryValues, categoryColors);
 
     const paymentLabels = [
-        {% for item in chart_payment_breakdown %}
+        {% for item in payment_method_breakdown %}
             {{ item.payment_method|tojson }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
     const paymentValues = [
-        {% for item in chart_payment_breakdown %}
+        {% for item in payment_method_breakdown %}
             {{ item.expenses|float|tojson }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
