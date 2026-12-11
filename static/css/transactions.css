@@ -447,3 +447,25 @@
  .manual-form-buttons .btn-dashboard { justify-content:center; }
  .manual-form-buttons .cancel-link { text-align:center; }
 }
+
+
+/* Keep shared flash alerts fully inside the content area, clear of the fixed sidebar. */
+.transaction-app-page .app-flash-container {
+    width: auto;
+    max-width: none;
+    margin: 16px 24px 0 calc(var(--dash-sidebar-width) + 24px) !important;
+    position: relative;
+    z-index: 1060;
+}
+
+@media (max-width: 1050px) {
+    .transaction-app-page .app-flash-container {
+        margin: 14px 24px 0 !important;
+    }
+}
+
+@media (max-width: 620px) {
+    .transaction-app-page .app-flash-container {
+        margin: 12px 15px 0 !important;
+    }
+}
