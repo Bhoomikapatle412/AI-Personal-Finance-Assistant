@@ -1,6 +1,7 @@
 
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+import re
 
 from flask import (
     Blueprint,
@@ -54,6 +55,26 @@ def render_manual_transaction_form(transaction=None):
         payment_methods=PaymentMethod,
         transaction=transaction
     )
+
+
+def capitalize_words(value):
+    """Capitalize the first letter of each space-separated word."""
+    text = (value or "").strip()
+    text = re.sub(
+        r"(^|[\s])([a-z])",
+        lambda match: match.group(1) + match.group(2).upper(),
+        text
+    )
+
+    # Preserve common finance abbreviations.
+    for acronym in ("upi", "atm", "neft", "imps", "rtgs", "emi", "pos", "sbi", "hdfc", "icici"):
+        text = re.sub(
+            rf"(?i)(?<![a-z]){acronym}(?![a-z])",
+            acronym.upper(),
+            text
+        )
+
+    return text
 
 
 def parse_amount(value):
@@ -121,7 +142,7 @@ def add_transaction():
     if request.method == "GET":
         return render_manual_transaction_form()
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_id = request.form.get("category_id", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()
@@ -197,7 +218,7 @@ def edit_transaction(transaction_id):
     if request.method == "GET":
         return render_manual_transaction_form(transaction)
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_id = request.form.get("category_id", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()
@@ -292,7 +313,7 @@ def ai_add_transaction():
             payment_methods=PaymentMethod
         )
 
-    user_input = request.form.get("transaction_text", "").strip()
+    user_input = capitalize_words(request.form.get("transaction_text", ""))
     payment_method_value = request.form.get("payment_method", "").strip()
     transaction_date_value = request.form.get("transaction_date", "").strip()
 
@@ -350,6 +371,8 @@ def ai_add_transaction():
             categories=category_names
         )
 
+        result["description"] = capitalize_words(result["description"])
+
     except Exception:
         flash(
             "AI could not process the transaction. Please try again.",
@@ -382,7 +405,7 @@ def ai_add_transaction():
 @login_required
 def ai_confirm_transaction():
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_name = request.form.get("category", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()

@@ -58,11 +58,11 @@
                     <small>For the selected records</small>
                 </article>
                 <article class="transaction-stat-card transaction-net-card">
-                    <div class="transaction-stat-heading"><span>Net cash flow</span><span class="transaction-stat-icon net"><i class="bi bi-wallet2"></i></span></div>
-                    <strong class="{% if summary.net >= 0 %}amount-income{% else %}amount-expense{% endif %}">
-                        {% if summary.net < 0 %}−{% else %}+{% endif %}₹{{ "{:,.2f}".format(summary.net|abs|float) }}
+                    <div class="transaction-stat-heading"><span>Current balance</span><span class="transaction-stat-icon net"><i class="bi bi-wallet2"></i></span></div>
+                    <strong class="{% if summary.current_balance >= 0 %}amount-income{% else %}amount-expense{% endif %}">
+                        {% if summary.current_balance < 0 %}−{% endif %}₹{{ "{:,.2f}".format(summary.current_balance|abs|float) }}
                     </strong>
-                    <small>Income and refunds minus expenses</small>
+                    <small>Based on all recorded income, refunds and expenses</small>
                 </article>
                 <article class="transaction-stat-card">
                     <div class="transaction-stat-heading"><span>Transactions</span><span class="transaction-stat-icon count"><i class="bi bi-receipt"></i></span></div>
