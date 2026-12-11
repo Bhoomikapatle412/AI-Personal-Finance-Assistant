@@ -1,9 +1,22 @@
 
 {% extends "base.html" %}
 
+{% block body_class %}dashboard-page app-shell-page{% endblock %}
+
 {% block title %}Recurring Transactions{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
 {% block content %}
+<div class="dashboard-layout">
+    {% include "partials/app_sidebar.html" %}
+    <main class="dashboard-main">
+        {% set page_heading = "Recurring" %}
+        {% include "partials/app_page_topbar.html" %}
+        <div class="dashboard-content app-page-content">
 <div class="container py-4">
 
     <!-- Header -->
@@ -649,4 +662,11 @@ async function processDueTransactions() {
 }
 </script>
 
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/app-shell.js') }}" defer></script>
 {% endblock %}
