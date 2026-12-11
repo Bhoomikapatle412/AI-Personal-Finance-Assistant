@@ -34,7 +34,20 @@
     .chart-container {
         position: relative;
         height: 320px;
+        min-height: 320px;
         width: 100%;
+        min-width: 0;
+    }
+
+    .breakdown-chart-container {
+        height: 340px;
+        min-height: 340px;
+    }
+
+    .chart-container canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
     }
 
     .section-title {
@@ -334,8 +347,8 @@
                 <h5 class="section-title">Category-wise Spending</h5>
 
                 {% if chart_category_breakdown %}
-                    <div class="chart-container">
-                        <canvas id="categoryChart"></canvas>
+                    <div class="chart-container breakdown-chart-container">
+                        <canvas id="categoryChart" role="img" aria-label="Category-wise spending bar chart"></canvas>
                     </div>
                 {% else %}
                     <div class="empty-state">
@@ -352,8 +365,8 @@
                 <h5 class="section-title">Payment Method Breakdown</h5>
 
                 {% if chart_payment_breakdown %}
-                    <div class="chart-container">
-                        <canvas id="paymentMethodChart"></canvas>
+                    <div class="chart-container breakdown-chart-container">
+                        <canvas id="paymentMethodChart" role="img" aria-label="Payment method spending bar chart"></canvas>
                     </div>
                 {% else %}
                     <div class="empty-state">
@@ -667,47 +680,70 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Category Chart
+    // Category-wise Spending Chart
     const categoryCanvas = document.getElementById("categoryChart");
 
     if (categoryCanvas) {
-
         new Chart(categoryCanvas, {
-            type: "doughnut",
-
+            type: "bar",
             data: {
                 labels: [
                     {% for item in chart_category_breakdown %}
                         {{ item.category_name|tojson }}{% if not loop.last %},{% endif %}
                     {% endfor %}
                 ],
-
                 datasets: [{
-                    label: "Net Expenses",
-
+                    label: "Net spending",
                     data: [
                         {% for item in chart_category_breakdown %}
                             {{ item.net_expenses|float|tojson }}{% if not loop.last %},{% endif %}
                         {% endfor %}
                     ],
-
                     backgroundColor: [
                         {% for item in chart_category_breakdown %}
-                            {{ item.color|tojson }}{% if not loop.last %},{% endif %}
+                            {{ (item.color or '#16866A')|tojson }}{% if not loop.last %},{% endif %}
                         {% endfor %}
                     ],
-
-                    borderWidth: 1
+                    borderRadius: 7,
+                    borderSkipped: false,
+                    barThickness: 22,
+                    maxBarThickness: 28
                 }]
             },
-
             options: {
+                indexAxis: "y",
                 responsive: true,
                 maintainAspectRatio: false,
-
+                animation: { duration: 450 },
                 plugins: {
-                    legend: {
-                        position: "bottom"
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return " ₹" + Number(context.parsed.x || 0).toLocaleString("en-IN", {
+                                    maximumFractionDigits: 2
+                                });
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: "rgba(120, 134, 149, 0.14)" },
+                        ticks: {
+                            callback: function(value) {
+                                return "₹" + Number(value).toLocaleString("en-IN");
+                            },
+                            font: { family: chartFont.family }
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            autoSkip: false,
+                            font: { family: chartFont.family, size: 11 }
+                        }
                     }
                 }
             }
@@ -715,53 +751,74 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Payment Method Chart
-    const paymentCanvas = document.getElementById(
-        "paymentMethodChart"
-    );
+    // Payment Method Breakdown Chart
+    const paymentCanvas = document.getElementById("paymentMethodChart");
 
     if (paymentCanvas) {
-
         new Chart(paymentCanvas, {
-            type: "doughnut",
-
+            type: "bar",
             data: {
                 labels: [
                     {% for item in chart_payment_breakdown %}
                         {{ item.payment_method|tojson }}{% if not loop.last %},{% endif %}
                     {% endfor %}
                 ],
-
                 datasets: [{
-                    label: "Net Expenses",
-
+                    label: "Net spending",
                     data: [
                         {% for item in chart_payment_breakdown %}
                             {{ item.net_expenses|float|tojson }}{% if not loop.last %},{% endif %}
                         {% endfor %}
                     ],
-
                     backgroundColor: [
-                        "#0d6efd",
-                        "#198754",
-                        "#ffc107",
-                        "#dc3545",
-                        "#6610f2",
-                        "#20c997",
-                        "#fd7e14"
+                        "#16866A",
+                        "#263B50",
+                        "#E6A34B",
+                        "#DC716D",
+                        "#5279A8",
+                        "#65A88A",
+                        "#8C78B8"
                     ],
-
-                    borderWidth: 1
+                    borderRadius: 7,
+                    borderSkipped: false,
+                    barThickness: 28,
+                    maxBarThickness: 34
                 }]
             },
-
             options: {
+                indexAxis: "y",
                 responsive: true,
                 maintainAspectRatio: false,
-
+                animation: { duration: 450 },
                 plugins: {
-                    legend: {
-                        position: "bottom"
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return " ₹" + Number(context.parsed.x || 0).toLocaleString("en-IN", {
+                                    maximumFractionDigits: 2
+                                });
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: "rgba(120, 134, 149, 0.14)" },
+                        ticks: {
+                            callback: function(value) {
+                                return "₹" + Number(value).toLocaleString("en-IN");
+                            },
+                            font: { family: chartFont.family }
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            autoSkip: false,
+                            font: { family: chartFont.family, size: 11 }
+                        }
                     }
                 }
             }
