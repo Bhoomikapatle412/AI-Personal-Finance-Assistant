@@ -8,7 +8,7 @@
 {% endblock %}
 {% block navbar %}{% endblock %}
 {% block content %}
-<div class="dashboard-layout transaction-layout transaction-shell">
+<div class="dashboard-layout transaction-layout transaction-shell ai-entry-page">
     {% include "partials/app_sidebar.html" %}
     <main class="dashboard-main">
         <header class="dashboard-topbar transaction-topbar">
@@ -18,28 +18,43 @@
             </div>
             <div class="topbar-right"><span class="topbar-date"><i class="bi bi-stars"></i> AI-powered entry</span><div class="topbar-avatar">{{ current_user.full_name[:1]|upper }}</div></div>
         </header>
-        <div class="dashboard-content transaction-content">
+
+        <div class="dashboard-content transaction-content ai-entry-content">
             <div class="ai-page-heading">
                 <span class="section-eyebrow">SMART TRANSACTION ENTRY</span>
-                <h1>Let AI do the organizing.</h1>
-                <p>Describe what happened in everyday language. Review the details before anything is saved.</p>
+                <h1>Describe your transaction.</h1>
+                <p>Write it naturally. AI will organize the details for you to review before saving.</p>
             </div>
-            <section class="ai-entry-hero">
-                <span class="ai-entry-hero-icon"><i class="bi bi-stars"></i></span>
-                <div><h2>Your finance assistant is ready</h2><p>Write a short description with the amount. AI will identify the transaction details and suggest a matching category.</p></div>
-            </section>
-            <form method="POST" action="{{ url_for('transaction.ai_add_transaction') }}" class="ai-entry-card">
-                <h2>What was the transaction?</h2>
-                <p class="helper-copy">Include the amount and a little context for a better result.</p>
-                <textarea id="transaction_text" name="transaction_text" class="ai-prompt-input"
-                          placeholder="For example: I spent ₹450 on dinner at a restaurant using UPI…" required></textarea>
-                <div class="ai-prompt-chips" aria-label="Example transaction prompts">
-                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Spent 450 on dinner using UPI">₹450 · Dinner</button>
-                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Received monthly salary of 50000">₹50,000 · Salary</button>
-                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 1299 for online shopping using debit card">₹1,299 · Shopping</button>
-                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 299 for mobile recharge">₹299 · Recharge</button>
+
+            <form method="POST" action="{{ url_for('transaction.ai_add_transaction') }}" class="ai-entry-card ai-entry-form-card">
+                <div class="ai-compose-heading">
+                    <span class="ai-compose-icon"><i class="bi bi-stars"></i></span>
+                    <div>
+                        <h2>What did you spend or receive?</h2>
+                        <p>Include the amount and any useful context, such as the merchant or payment method.</p>
+                    </div>
+                    <span class="ai-review-badge"><i class="bi bi-shield-check"></i> Review before saving</span>
                 </div>
-                <div class="ai-form-grid">
+
+                <label for="transaction_text" class="ai-prompt-label">Transaction description</label>
+                <textarea id="transaction_text" name="transaction_text" class="ai-prompt-input"
+                          rows="4" data-capitalize-words
+                          placeholder="e.g. spent ₹450 on dinner at a restaurant using UPI"
+                          spellcheck="true" required></textarea>
+
+                <div class="ai-prompt-helper">
+                    <span><i class="bi bi-lightbulb"></i> Choose an example or write in your own words.</span>
+                    <span>Words are automatically capitalized when submitted.</span>
+                </div>
+
+                <div class="ai-prompt-chips" aria-label="Example transaction prompts">
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Spent 450 on dinner using UPI"><i class="bi bi-cup-hot"></i> ₹450 · Dinner</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Received monthly salary of 50000"><i class="bi bi-wallet2"></i> ₹50,000 · Salary</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 1299 for online shopping using debit card"><i class="bi bi-bag"></i> ₹1,299 · Shopping</button>
+                    <button type="button" class="ai-prompt-chip" data-ai-prompt="Paid 299 for mobile recharge"><i class="bi bi-phone"></i> ₹299 · Recharge</button>
+                </div>
+
+                <div class="ai-entry-controls">
                     <label>Payment method
                         <select id="payment_method" name="payment_method" required>
                             {% for method in payment_methods %}
@@ -50,13 +65,16 @@
                     <label>Date
                         <input type="date" id="transaction_date" name="transaction_date" data-default-today>
                     </label>
+                    <button type="submit" class="btn-dashboard btn-dashboard-primary ai-understand-button">
+                        <i class="bi bi-stars"></i> Understand transaction <i class="bi bi-arrow-right"></i>
+                    </button>
                 </div>
-                <div class="ai-entry-submit">
-                    <button type="submit" class="btn-dashboard btn-dashboard-primary"><i class="bi bi-stars"></i> Understand transaction <i class="bi bi-arrow-right"></i></button>
+
+                <div class="ai-entry-security-note">
+                    <i class="bi bi-lock-fill"></i>
+                    <span>Your transaction is not saved until you review and confirm the AI result.</span>
                 </div>
-                <p class="transaction-form-hint"><i class="bi bi-shield-check"></i> AI suggestions are shown for your review. Nothing is saved until you confirm.</p>
             </form>
-            <footer class="transaction-page-footer"><span>Money Journal · Your money, better understood.</span><a href="{{ url_for('transactions.transactions') }}"><i class="bi bi-arrow-left"></i> Back to transactions</a></footer>
         </div>
     </main>
 </div>
