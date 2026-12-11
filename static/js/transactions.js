@@ -105,3 +105,30 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     });
+
+
+    // Capitalize transaction description word initials on submit.
+    // The Flask routes repeat this normalization before saving.
+    function capitalizeTransactionWords(value) {
+        let formatted = String(value || "").replace(
+            /(^|[ ])([a-z])/g,
+            function (_match, separator, letter) {
+                return separator + letter.toUpperCase();
+            }
+        );
+
+        return formatted.replace(
+            /(?<![a-z])(upi|atm|neft|imps|rtgs|emi|pos|sbi|hdfc|icici)(?![a-z])/gi,
+            function (acronym) {
+                return acronym.toUpperCase();
+            }
+        );
+    }
+
+    document.querySelectorAll("form").forEach(function (form) {
+        form.addEventListener("submit", function () {
+            form.querySelectorAll("[data-capitalize-words]").forEach(function (field) {
+                field.value = capitalizeTransactionWords(field.value);
+            });
+        });
+    });
