@@ -1,6 +1,7 @@
 
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+import re
 
 from flask import (
     Blueprint,
@@ -54,6 +55,22 @@ def render_manual_transaction_form(transaction=None):
         payment_methods=PaymentMethod,
         transaction=transaction
     )
+
+
+def capitalize_words(value):
+    """Capitalize word initials while preserving the rest of the user's text."""
+    text = (value or "").strip()
+    text = re.sub(
+        r"(^|[\\s([{–—-])([a-z])",
+        lambda match: match.group(1) + match.group(2).upper(),
+        text
+    )
+
+    # Keep common finance abbreviations in their familiar uppercase form.
+    for acronym in ("upi", "atm", "neft", "imps", "rtgs", "emi", "pos", "sbi", "hdfc", "icici"):
+        text = re.sub(rf"\\b{acronym}\\b", acronym.upper(), text, flags=re.IGNORECASE)
+
+    return text
 
 
 def parse_amount(value):
@@ -121,7 +138,7 @@ def add_transaction():
     if request.method == "GET":
         return render_manual_transaction_form()
 
-    description = request.form.get("description", "").strip()
+    description = capitalize_words(request.form.get("description", ""))
     amount_value = request.form.get("amount", "").strip()
     category_id = request.form.get("category_id", "").strip()
     entry_type_value = request.form.get("entry_type", "").strip()
@@ -292,7 +309,7 @@ def ai_add_transaction():
             payment_methods=PaymentMethod
         )
 
-    user_input = request.form.get("transaction_text", "").strip()
+    user_input = capitalize_words(request.form.get("transaction_text", ""))
     payment_method_value = request.form.get("payment_method", "").strip()
     transaction_date_value = request.form.get("transaction_date", "").strip()
 
@@ -349,6 +366,8 @@ def ai_add_transaction():
             result=result,
             categories=category_names
         )
+
+        result["description"] = capitalize_words(result["description"])
 
     except Exception:
         flash(
