@@ -61,7 +61,7 @@ def capitalize_words(value):
     """Capitalize the first letter of each space-separated word."""
     text = (value or "").strip()
     text = re.sub(
-        r"(^|[ ])([a-z])",
+        r"(^|[\s])([a-z])",
         lambda match: match.group(1) + match.group(2).upper(),
         text
     )
