@@ -564,3 +564,53 @@ body.budget-modal-open {
         padding: 0 10px;
     }
 }
+
+
+/* =========================================================
+   BUDGETS — MONEY JOURNAL PALETTE REFINEMENT
+   ========================================================= */
+.budget-page { max-width:1240px; padding-top:34px; }
+.budget-page-header { align-items:center; margin-bottom:28px; }
+.budget-eyebrow { display:inline-block; margin-bottom:8px; color:#16866A; font-size:10px; font-weight:800; letter-spacing:.14em; }
+.budget-page-header h1 { margin:0 0 7px; color:#142234; font-size:clamp(27px,3vw,34px); letter-spacing:-.035em; }
+.budget-page-header p { color:#788493; font-size:13px; }
+.budget-period select { min-height:43px; border:1px solid #E1E7E3; border-radius:12px; background:#FFF; color:#263747; box-shadow:0 3px 12px rgba(20,34,52,.035); transition:border-color 180ms ease,box-shadow 180ms ease; }
+.budget-period select:hover { border-color:#A8CDBE; }
+.budget-period select:focus,.budget-form-control:focus { border-color:#16866A; box-shadow:0 0 0 3px rgba(22,134,106,.12); }
+.budget-layout { grid-template-columns:minmax(270px,.78fr) minmax(0,1.75fr); gap:20px; }
+.budget-panel { position:relative; overflow:hidden; border:1px solid #E5E9E3; border-radius:18px; background:#FFF; box-shadow:0 8px 26px rgba(20,34,52,.045); }
+.budget-form-panel { background:linear-gradient(155deg,#FFF 0%,#F8FBF8 100%); }
+.budget-form-panel::before { position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,#16866A,#79B99E); content:""; }
+.budget-panel-heading h2 { color:#142234; font-size:18px; letter-spacing:-.02em; }
+.budget-panel-heading p { color:#7B8793; font-size:12px; line-height:1.6; }
+.budget-form-group label { color:#344456; font-size:11px; font-weight:700; }
+.budget-form-control { min-height:46px; border:1px solid #E3E9E5; border-radius:11px; background:#FBFCFA; color:#142234; font-size:13px; }
+.budget-form-control::placeholder { color:#9AA4AD; }
+.budget-submit-btn { min-height:46px; border:1px solid #142234; border-radius:11px; background:#142234; box-shadow:0 5px 12px rgba(20,34,52,.12); font-size:12px; letter-spacing:.01em; }
+.budget-submit-btn:hover { border-color:#16866A; background:#16866A; box-shadow:0 6px 16px rgba(22,134,106,.18); transform:translateY(-1px); }
+.budget-summary-card { border-color:#E5EBE6; border-radius:13px; background:#F4F7F3; }
+.budget-summary-card:nth-child(2) { background:#F0F4F7; }
+.budget-summary-card:nth-child(3) { background:#EAF4EE; }
+.budget-summary-card span { color:#6F7D78; font-size:10px; letter-spacing:.01em; }
+.budget-summary-card strong { color:#142234; font-size:clamp(16px,1.7vw,21px); }
+.budget-summary-card:nth-child(3) strong { color:#176B52; }
+.budget-list-heading h3 { color:#142234; font-size:15px; }
+.budget-list-heading span { color:#7B8793; }
+.budget-card { border-color:#E5EAE6; border-radius:14px; background:linear-gradient(145deg,#FFF,#FBFCFA); box-shadow:0 3px 12px rgba(20,34,52,.025); }
+.budget-card:hover { border-color:#C8DED3; box-shadow:0 9px 22px rgba(20,34,52,.07); transform:translateY(-2px); }
+.budget-card-heading h4,.budget-amount strong { color:#142234; }
+.budget-progress-track { background:#E9EEEA; }
+.status-within { background:#E5F3ED; color:#176B52; }
+.status-warning { background:#FFF4E4; color:#986319; }
+.status-exceeded { background:#FCEDEC; color:#B84F4B; }
+.budget-card-actions { border-top-color:#E9EEEA; }
+.budget-edit-btn { border-color:#DCE7E0; border-radius:8px; background:#F5F8F5; color:#176B52; }
+.budget-edit-btn:hover { background:#E5F3ED; }
+.budget-delete-btn { border-radius:8px; }
+.budget-empty-state { display:flex; min-height:210px; flex-direction:column; align-items:center; justify-content:center; padding:28px 18px; text-align:center; }
+.budget-empty-icon { display:grid; width:54px; height:54px; margin-bottom:15px; place-items:center; border:1px solid #D8EAE0; border-radius:17px; background:#EAF4EE; color:#16866A; font-size:23px; }
+.budget-empty-state h3 { margin:0 0 7px; color:#142234; font-size:16px; font-weight:700; }
+.budget-empty-state p { max-width:300px; margin:0; color:#7B8793; font-size:12px; line-height:1.65; }
+.budget-modal-content { border-color:#E2E9E4; border-radius:18px; }
+@media (max-width:900px) { .budget-layout { grid-template-columns:1fr; } }
+@media (max-width:600px) { .budget-page { padding:24px 15px 40px; } .budget-page-header { align-items:stretch; } .budget-period { gap:8px; } .budget-panel { border-radius:15px; } }

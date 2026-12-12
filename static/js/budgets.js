@@ -134,9 +134,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderBudgets() {
         if (!budgets.length) {
             budgetList.innerHTML = `
-                <div class="budget-empty">
-                    <h3>No budgets yet</h3>
-                    <p>Set category-wise spending limits to manage your money better.</p>
+                <div class="budget-empty-state">
+                    <div class="budget-empty-icon" aria-hidden="true">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <h3>No budgets set for ${escapeHTML(monthNames[Number(monthSelect.value) - 1])}</h3>
+                    <p>Create your first category budget to keep your monthly spending on track.</p>
                 </div>
             `;
             return;
@@ -322,6 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!budget) return;
 
             categorySelect.value = budget.category_id;
+            categorySelect.disabled = true;
             document.getElementById("amount").value = budget.amount;
 
             budgetForm.querySelector('button[type="submit"]').textContent =
@@ -390,6 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function resetForm() {
         budgetForm.reset();
+        categorySelect.disabled = false;
         categorySelect.value = "";
 
         budgetForm.querySelector('button[type="submit"]').textContent =
