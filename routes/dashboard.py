@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
@@ -9,8 +9,7 @@ from services.transaction_service import (
     get_monthly_income_expenses,
     get_current_month_metrics,
     get_month_over_month_comparison,
-    get_financial_insights,
-    get_budget_overview
+    get_financial_insights
 )
 
 from services.anomaly_detection_service import get_user_anomalies
@@ -31,13 +30,11 @@ def dashboard():
     month_comparison = get_month_over_month_comparison(current_user.id)
     financial_insights = get_financial_insights(current_user.id)
 
-    budget_overview = get_budget_overview(
-        current_user.id,
-        today.month,
-        today.year
-    )
-
     spending_anomalies = get_user_anomalies(current_user.id)
+
+    previous_month_date = today.replace(day=1) - timedelta(days=1)
+    previous_month_label = previous_month_date.strftime("%b %Y")
+    current_month_label = today.strftime("%b %Y")
 
     return render_template(
         "dashboard.html",
@@ -48,6 +45,7 @@ def dashboard():
         current_month_metrics=current_month_metrics,
         month_comparison=month_comparison,
         financial_insights=financial_insights,
-        budget_overview=budget_overview,
-        spending_anomalies=spending_anomalies
+        spending_anomalies=spending_anomalies,
+        previous_month_label=previous_month_label,
+        current_month_label=current_month_label
     )

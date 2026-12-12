@@ -45,6 +45,73 @@
 
             <div class="topbar-right">
 
+                <div class="dashboard-notification-wrap">
+                    <button type="button"
+                            class="dashboard-notification-toggle"
+                            id="dashboardNotificationToggle"
+                            aria-label="Open spending alerts"
+                            aria-controls="dashboardNotificationMenu"
+                            aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        {% if spending_anomalies %}
+                        <span class="dashboard-notification-count">
+                            {{ 9 if spending_anomalies|length > 9 else spending_anomalies|length }}
+                        </span>
+                        {% endif %}
+                    </button>
+
+                    <div class="dashboard-notification-menu"
+                         id="dashboardNotificationMenu"
+                         aria-labelledby="dashboardNotificationToggle"
+                         hidden>
+                        <div class="dashboard-notification-menu-header">
+                            <div>
+                                <strong>Spending alerts</strong>
+                                <span>Unusual activity from the last 90 days</span>
+                            </div>
+                            <span class="dashboard-notification-total">{{ spending_anomalies|length }}</span>
+                        </div>
+
+                        {% if spending_anomalies %}
+                        <div class="dashboard-notification-list" role="list">
+                            {% for anomaly in spending_anomalies %}
+                            <article class="dashboard-notification-item" role="listitem">
+                                <span class="dashboard-notification-dot severity-{{ anomaly.severity }}"></span>
+                                <div class="dashboard-notification-copy">
+                                    <div class="dashboard-notification-title">
+                                        <strong>{{ anomaly.description }}</strong>
+                                        {% if anomaly.severity == "high" %}
+                                            <span class="notification-severity severity-high">High</span>
+                                        {% elif anomaly.severity == "medium" %}
+                                            <span class="notification-severity severity-medium">Medium</span>
+                                        {% else %}
+                                            <span class="notification-severity severity-low">Unusual</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="dashboard-notification-meta">
+                                        <strong>₹{{ "%.2f"|format(anomaly.amount|float) }}</strong>
+                                        <span>{{ anomaly.category }}</span>
+                                        <span>{{ anomaly.date.strftime('%d %b %Y') }}</span>
+                                    </div>
+                                    <p>{{ anomaly.message }}</p>
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+                        <a class="dashboard-notification-footer"
+                           href="{{ url_for('transactions.transactions') }}">
+                            View transaction history <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                        {% else %}
+                        <div class="dashboard-notification-empty">
+                            <span><i class="bi bi-shield-check"></i></span>
+                            <strong>You're all caught up</strong>
+                            <p>No unusual spending has been detected in your recent activity.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
                 <span class="topbar-date">
                     <i class="bi bi-calendar3"></i>
                     <span id="currentDateLabel">Loading date...</span>
@@ -236,463 +303,6 @@
             </section>
 
 
-            <!-- CHARTS -->
-            <section class="dashboard-section">
-
-                <div class="analytics-grid">
-
-                    <!-- CATEGORY SPENDING -->
-                    <article class="dashboard-panel">
-
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Spending by Category</h3>
-                                <p>Your all-time expense distribution</p>
-                            </div>
-                            <i class="bi bi-pie-chart panel-heading-icon"></i>
-                        </div>
-
-                        {% if category_expenses %}
-
-                            <div class="chart-container category-chart-container">
-                                <canvas id="categoryExpenseChart"></canvas>
-                            </div>
-
-                            <div class="category-data-list">
-
-                                {% for category, amount in category_expenses.items() %}
-
-                                    <div class="category-data-row">
-                                        <span>{{ category }}</span>
-                                        <strong>
-                                            ₹{{ "%.2f"|format(amount|float) }}
-                                        </strong>
-                                    </div>
-
-                                {% endfor %}
-
-                            </div>
-
-                        {% else %}
-
-                            <div class="empty-state">
-                                <i class="bi bi-pie-chart"></i>
-                                <h4>No spending data yet</h4>
-                                <p>Your category breakdown will appear here.</p>
-                            </div>
-
-                        {% endif %}
-
-                    </article>
-
-
-                    <!-- MONTHLY INCOME VS EXPENSE -->
-                    <article class="dashboard-panel">
-
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Income vs Expenses</h3>
-                                <p>Your monthly financial trends</p>
-                            </div>
-                            <i class="bi bi-bar-chart-line panel-heading-icon"></i>
-                        </div>
-
-                        {% if monthly_data %}
-
-                            <div class="chart-container monthly-chart-container">
-                                <canvas id="monthlyIncomeExpenseChart"></canvas>
-                            </div>
-
-                            <div class="monthly-data-list">
-
-                                {% for month, data in monthly_data.items() %}
-
-                                    <div class="monthly-data-row">
-                                        <strong>{{ month }}</strong>
-
-                                        <span class="amount-income">
-                                            +₹{{ "%.2f"|format(data.income|float) }}
-                                        </span>
-
-                                        <span class="amount-expense">
-                                            -₹{{ "%.2f"|format(data.expenses|float) }}
-                                        </span>
-                                    </div>
-
-                                {% endfor %}
-
-                            </div>
-
-                        {% else %}
-
-                            <div class="empty-state">
-                                <i class="bi bi-bar-chart-line"></i>
-                                <h4>No monthly data yet</h4>
-                                <p>Your monthly trends will appear here.</p>
-                            </div>
-
-                        {% endif %}
-
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- BUDGET OVERVIEW -->
-            <section class="dashboard-section">
-
-                <div class="section-heading section-heading-action">
-
-                    <div>
-                        <h3>Monthly Budgets</h3>
-                        <p>Keep track of your spending limits</p>
-                    </div>
-
-                    <a href="{{ url_for('budget.budget_page') }}" class="text-action">
-                        Manage Budgets
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-
-                </div>
-
-                {% if budget_overview %}
-
-                    <div class="budget-grid">
-
-                        {% for item in budget_overview %}
-
-                            <article class="dashboard-panel budget-card">
-
-                                <div class="budget-card-heading">
-
-                                    <div class="budget-category-icon">
-                                        <i class="bi bi-wallet"></i>
-                                    </div>
-
-                                    <div>
-                                        <h4>{{ item.budget.category.name }}</h4>
-
-                                        {% if item.status == "exceeded" %}
-                                            <span class="status-label status-danger">
-                                                Exceeded
-                                            </span>
-                                        {% elif item.status == "warning" %}
-                                            <span class="status-label status-warning">
-                                                Near Limit
-                                            </span>
-                                        {% else %}
-                                            <span class="status-label status-success">
-                                                Within Budget
-                                            </span>
-                                        {% endif %}
-                                    </div>
-
-                                </div>
-
-                                <div class="budget-amount">
-                                    <strong>
-                                        ₹{{ "%.2f"|format(item.spent|float) }}
-                                    </strong>
-                                    <span>
-                                        of ₹{{ "%.2f"|format(item.budget.amount|float) }}
-                                    </span>
-                                </div>
-
-                                <div class="budget-progress">
-
-                                    <div class="budget-progress-track">
-
-                                        {% if item.status == "exceeded" %}
-                                            <div class="budget-progress-fill progress-danger"
-                                                 style="width: 100%;"></div>
-                                        {% elif item.status == "warning" %}
-                                            <div class="budget-progress-fill progress-warning"
-                                                 style="width: {{ item.percentage }}%;"></div>
-                                        {% else %}
-                                            <div class="budget-progress-fill progress-success"
-                                                 style="width: {{ item.percentage }}%;"></div>
-                                        {% endif %}
-
-                                    </div>
-
-                                    <span>
-                                        {{ "%.1f"|format(item.percentage|float) }}%
-                                    </span>
-
-                                </div>
-
-                                <div class="budget-remaining">
-
-                                    {% if item.remaining < 0 %}
-                                        <span class="amount-expense">
-                                            ₹{{ "%.2f"|format(item.remaining|abs|float) }} over budget
-                                        </span>
-                                    {% else %}
-                                        <span>
-                                            ₹{{ "%.2f"|format(item.remaining|float) }} remaining
-                                        </span>
-                                    {% endif %}
-
-                                </div>
-
-                            </article>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% else %}
-
-                    <div class="dashboard-panel empty-state">
-                        <i class="bi bi-wallet2"></i>
-                        <h4>No budgets set for this month</h4>
-                        <p>Create category budgets to keep your spending under control.</p>
-
-                        <a href="{{ url_for('budget.budget_page') }}"
-                           class="btn-dashboard btn-dashboard-primary">
-                            <i class="bi bi-plus-lg"></i>
-                            Create Your First Budget
-                        </a>
-                    </div>
-
-                {% endif %}
-
-            </section>
-
-
-            <!-- MONTH COMPARISON -->
-            <section class="dashboard-section">
-
-                <div class="section-heading">
-                    <div>
-                        <h3>Month-over-Month Comparison</h3>
-                        <p>Compare your current month with the previous month</p>
-                    </div>
-                </div>
-
-                <div class="comparison-grid">
-
-                    <article class="dashboard-panel comparison-card">
-
-                        <div class="comparison-heading">
-                            <span class="comparison-icon income-icon">
-                                <i class="bi bi-cash-stack"></i>
-                            </span>
-                            <h4>Income Comparison</h4>
-                        </div>
-
-                        <div class="comparison-values">
-
-                            <div>
-                                <span>This Month</span>
-                                <strong class="amount-income">
-                                    ₹{{ "%.2f"|format(month_comparison.current_income|float) }}
-                                </strong>
-                            </div>
-
-                            <div>
-                                <span>Last Month</span>
-                                <strong>
-                                    ₹{{ "%.2f"|format(month_comparison.previous_income|float) }}
-                                </strong>
-                            </div>
-
-                        </div>
-
-                        <div class="comparison-change">
-                            Change:
-                            <strong>
-                                {{ "%.2f"|format(month_comparison.income_change|float) }}%
-                            </strong>
-                        </div>
-
-                    </article>
-
-
-                    <article class="dashboard-panel comparison-card">
-
-                        <div class="comparison-heading">
-                            <span class="comparison-icon expense-icon">
-                                <i class="bi bi-receipt"></i>
-                            </span>
-                            <h4>Expense Comparison</h4>
-                        </div>
-
-                        <div class="comparison-values">
-
-                            <div>
-                                <span>This Month</span>
-                                <strong class="amount-expense">
-                                    ₹{{ "%.2f"|format(month_comparison.current_expenses|float) }}
-                                </strong>
-                            </div>
-
-                            <div>
-                                <span>Last Month</span>
-                                <strong>
-                                    ₹{{ "%.2f"|format(month_comparison.previous_expenses|float) }}
-                                </strong>
-                            </div>
-
-                        </div>
-
-                        <div class="comparison-change">
-                            Change:
-                            <strong>
-                                {{ "%.2f"|format(month_comparison.expense_change|float) }}%
-                            </strong>
-                        </div>
-
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- FINANCIAL INSIGHTS -->
-            <section class="dashboard-section">
-
-                <div class="section-heading">
-                    <div>
-                        <h3>Financial Insights</h3>
-                        <p>Observations based on your financial activity</p>
-                    </div>
-                    <i class="bi bi-lightbulb panel-heading-icon"></i>
-                </div>
-
-                {% if financial_insights %}
-
-                    <div class="insights-grid">
-
-                        {% for insight in financial_insights %}
-
-                            <article class="dashboard-panel insight-card">
-
-                                <div class="insight-icon">
-                                    <i class="bi bi-stars"></i>
-                                </div>
-
-                                <div>
-                                    <h4>{{ insight.title }}</h4>
-                                    <p>{{ insight.message }}</p>
-                                </div>
-
-                            </article>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% else %}
-
-                    <div class="dashboard-panel empty-state">
-                        <p>No financial insights available yet.</p>
-                    </div>
-
-                {% endif %}
-
-            </section>
-
-
-            <!-- SMART SPENDING ALERTS -->
-            <section class="dashboard-section">
-
-                <div class="section-heading section-heading-action">
-
-                    <div>
-                        <h3>Smart Spending Alerts</h3>
-                        <p>Unusual expenses identified from your recent activity</p>
-                    </div>
-
-                    {% if spending_anomalies %}
-                        <span class="status-label status-danger">
-                            {{ spending_anomalies|length }} alert(s)
-                        </span>
-                    {% endif %}
-
-                </div>
-
-                {% if spending_anomalies %}
-
-                    <div class="anomaly-grid">
-
-                        {% for anomaly in spending_anomalies %}
-
-                            <article class="dashboard-panel anomaly-card anomaly-{{ anomaly.severity }}">
-
-                                <div class="anomaly-heading">
-
-                                    <div class="anomaly-icon">
-                                        <i class="bi bi-exclamation-triangle"></i>
-                                    </div>
-
-                                    {% if anomaly.severity == "high" %}
-                                        <span class="status-label status-danger">High Alert</span>
-                                    {% elif anomaly.severity == "medium" %}
-                                        <span class="status-label status-warning">Medium</span>
-                                    {% else %}
-                                        <span class="status-label status-info">Unusual</span>
-                                    {% endif %}
-
-                                </div>
-
-                                <h4>{{ anomaly.description }}</h4>
-
-                                <h3 class="amount-expense">
-                                    ₹{{ "%.2f"|format(anomaly.amount|float) }}
-                                </h3>
-
-                                <div class="anomaly-details">
-
-                                    <span>
-                                        <i class="bi bi-tag"></i>
-                                        {{ anomaly.category }}
-                                    </span>
-
-                                    <span>
-                                        <i class="bi bi-calendar3"></i>
-                                        {{ anomaly.date.strftime('%d %b %Y') if anomaly.date.strftime is defined else anomaly.date }}
-                                    </span>
-
-                                    {% if anomaly.merchant %}
-                                        <span>
-                                            <i class="bi bi-shop"></i>
-                                            {{ anomaly.merchant }}
-                                        </span>
-                                    {% endif %}
-
-                                </div>
-
-                                <p class="anomaly-message">
-                                    {{ anomaly.message }}
-                                </p>
-
-                                <span class="anomaly-score">
-                                    Anomaly Score: {{ anomaly.score }}
-                                </span>
-
-                            </article>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% else %}
-
-                    <div class="dashboard-panel empty-state success-empty-state">
-                        <i class="bi bi-shield-check"></i>
-                        <h4>No unusual spending detected</h4>
-                        <p>Your recent expenses appear consistent with your usual spending patterns.</p>
-                    </div>
-
-                {% endif %}
-
-            </section>
-
-
             <!-- RECENT TRANSACTIONS -->
             <section class="dashboard-section">
 
@@ -786,78 +396,136 @@
             </section>
 
 
-            <!-- QUICK ACTIONS -->
+            <!-- CHARTS -->
+            <section class="dashboard-section">
+
+                <div class="analytics-grid dashboard-analytics-grid">
+
+                    <!-- CATEGORY SPENDING -->
+                    <article class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Spending by Category</h3>
+                                <p>Your all-time expense distribution</p>
+                            </div>
+                            <i class="bi bi-pie-chart panel-heading-icon"></i>
+                        </div>
+
+                        {% if category_expenses %}
+
+                            <div class="chart-container category-chart-container">
+                                <canvas id="categoryExpenseChart"></canvas>
+                            </div>
+
+                            
+
+                        {% else %}
+
+                            <div class="empty-state">
+                                <i class="bi bi-pie-chart"></i>
+                                <h4>No spending data yet</h4>
+                                <p>Your category breakdown will appear here.</p>
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+
+                    <!-- MONTHLY INCOME VS EXPENSE -->
+                    <article class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Income vs Expenses</h3>
+                                <p>Your monthly financial trends</p>
+                            </div>
+                            <i class="bi bi-bar-chart-line panel-heading-icon"></i>
+                        </div>
+
+                        {% if monthly_data %}
+
+                            <div class="chart-container monthly-chart-container">
+                                <canvas id="monthlyIncomeExpenseChart"></canvas>
+                            </div>
+
+                            
+
+                        {% else %}
+
+                            <div class="empty-state">
+                                <i class="bi bi-bar-chart-line"></i>
+                                <h4>No monthly data yet</h4>
+                                <p>Your monthly trends will appear here.</p>
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                    <!-- MONTH-OVER-MONTH COMPARISON -->
+                    <article class="dashboard-panel comparison-chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Month-over-Month</h3>
+                                <p>Income and expenses · previous month vs current month</p>
+                            </div>
+                            <i class="bi bi-bar-chart-line panel-heading-icon"></i>
+                        </div>
+                        <div class="chart-container comparison-chart-container">
+                            <canvas id="monthComparisonChart"
+                                    aria-label="Income and expense comparison between the previous and current month"
+                                    role="img"></canvas>
+                        </div>
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- FINANCIAL INSIGHTS -->
             <section class="dashboard-section">
 
                 <div class="section-heading">
                     <div>
-                        <h3>Quick Actions</h3>
-                        <p>Manage your money with ease</p>
+                        <h3>Financial Insights</h3>
+                        <p>Observations based on your financial activity</p>
                     </div>
+                    <i class="bi bi-lightbulb panel-heading-icon"></i>
                 </div>
 
-                <div class="quick-actions-grid">
+                {% if financial_insights %}
 
-                    <a href="{{ url_for('transaction.ai_add_transaction') }}"
-                       class="quick-action-card">
+                    <div class="insights-grid">
 
-                        <span class="quick-action-icon">
-                            <i class="bi bi-stars"></i>
-                        </span>
+                        {% for insight in financial_insights %}
 
-                        <strong>AI Transaction Entry</strong>
-                        <span>Add transactions using natural language</span>
+                            <article class="dashboard-panel insight-card">
 
-                        <i class="bi bi-arrow-up-right quick-action-arrow"></i>
+                                <div class="insight-icon">
+                                    <i class="bi bi-stars"></i>
+                                </div>
 
-                    </a>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
 
+                            </article>
 
-                    <a href="{{ url_for('transaction.add_transaction') }}"
-                       class="quick-action-card">
+                        {% endfor %}
 
-                        <span class="quick-action-icon">
-                            <i class="bi bi-plus-circle"></i>
-                        </span>
+                    </div>
 
-                        <strong>Manual Entry</strong>
-                        <span>Record income or expenses manually</span>
+                {% else %}
 
-                        <i class="bi bi-arrow-up-right quick-action-arrow"></i>
+                    <div class="dashboard-panel empty-state">
+                        <p>No financial insights available yet.</p>
+                    </div>
 
-                    </a>
-
-
-                    <a href="{{ url_for('budget.budget_page') }}"
-                       class="quick-action-card">
-
-                        <span class="quick-action-icon">
-                            <i class="bi bi-wallet2"></i>
-                        </span>
-
-                        <strong>Manage Budgets</strong>
-                        <span>Review your monthly spending limits</span>
-
-                        <i class="bi bi-arrow-up-right quick-action-arrow"></i>
-
-                    </a>
-
-
-                    <a href="{{ url_for('financial_goals.financial_goals_page') }}"
-                       class="quick-action-card">
-
-                        <span class="quick-action-icon">
-                            <i class="bi bi-bullseye"></i>
-                        </span>
-
-                        <strong>Financial Goals</strong>
-                        <span>Keep track of your savings goals</span>
-
-                        <i class="bi bi-arrow-up-right quick-action-arrow"></i>
-
-                    </a>
-
-                </div>
+                {% endif %}
 
             </section>
 
@@ -934,6 +602,36 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
 
+    }
+
+
+    // Accessible spending-alert dropdown.
+    const notificationToggle = document.getElementById("dashboardNotificationToggle");
+    const notificationMenu = document.getElementById("dashboardNotificationMenu");
+
+    function closeNotificationMenu() {
+        if (!notificationToggle || !notificationMenu) return;
+        notificationMenu.hidden = true;
+        notificationToggle.setAttribute("aria-expanded", "false");
+    }
+
+    if (notificationToggle && notificationMenu) {
+        notificationToggle.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const shouldOpen = notificationMenu.hidden;
+            notificationMenu.hidden = !shouldOpen;
+            notificationToggle.setAttribute("aria-expanded", String(shouldOpen));
+        });
+
+        notificationMenu.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+
+        document.addEventListener("click", closeNotificationMenu);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeNotificationMenu();
+        });
     }
 
 
@@ -1026,7 +724,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // Monthly income vs expenses bar chart
     {% if monthly_data %}
 
-    const monthlyLabels = {{ monthly_data.keys()|list|tojson }};
+    const monthlyLabels = {{ monthly_data.keys()|list|tojson }}.map(function (monthKey) {
+        const parts = monthKey.split("-");
+        const year = Number(parts[0]);
+        const monthIndex = Number(parts[1]) - 1;
+
+        return new Intl.DateTimeFormat("en-IN", {
+            month: "long"
+        }).format(new Date(year, monthIndex, 1));
+    });
 
     const monthlyIncome = {{ monthly_data.values()|map(attribute='income')|map('float')|list|tojson }};
 
@@ -1129,6 +835,74 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     {% endif %}
+
+
+    // Previous-month vs current-month comparison: one grouped bar chart.
+    const comparisonCanvas = document.getElementById("monthComparisonChart");
+
+    if (comparisonCanvas && typeof Chart !== "undefined") {
+        const comparisonLabels = {{ [previous_month_label, current_month_label]|tojson }};
+        const comparisonIncome = {{ [month_comparison.previous_income|float, month_comparison.current_income|float]|tojson }};
+        const comparisonExpenses = {{ [month_comparison.previous_expenses|float, month_comparison.current_expenses|float]|tojson }};
+
+        new Chart(comparisonCanvas, {
+            type: "bar",
+            data: {
+                labels: comparisonLabels,
+                datasets: [
+                    {
+                        label: "Income",
+                        data: comparisonIncome,
+                        backgroundColor: "#16866A",
+                        borderRadius: 7,
+                        maxBarThickness: 44
+                    },
+                    {
+                        label: "Expenses",
+                        data: comparisonExpenses,
+                        backgroundColor: "#E6A34B",
+                        borderRadius: 7,
+                        maxBarThickness: 44
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "#EEF0ED" },
+                        ticks: {
+                            callback: function (value) {
+                                return "₹" + Number(value).toLocaleString("en-IN");
+                            }
+                        }
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 16,
+                            font: { family: "Inter" }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.dataset.label + ": ₹" +
+                                    Number(context.raw).toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
 
 });
 </script>
