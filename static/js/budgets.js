@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const yearSelect = document.getElementById("year");
     const budgetForm = document.getElementById("budgetForm");
     const budgetList = document.getElementById("budgetList");
-    const message = document.getElementById("message");
+    const budgetToast = document.getElementById("budgetToast");
 
     const deleteModal = document.getElementById("deleteBudgetModal");
     const cancelDeleteButton = document.getElementById("cancelDeleteBudget");
@@ -41,17 +41,57 @@ document.addEventListener("DOMContentLoaded", () => {
             "'": "&#39;"
         })[char]);
 
+    let toastTimer = null;
+
     function showMessage(text, type = "success") {
-        message.innerHTML = `
-            <div class="budget-alert budget-alert-${type}" role="alert">
-                ${escapeHTML(text)}
+        if (!budgetToast) return;
+
+        const isError = type === "error";
+        const icon = isError ? "exclamation-circle-fill" : "check-circle-fill";
+
+        budgetToast.innerHTML = `
+            <div class="budget-toast-card ${isError ? "budget-toast-error" : ""}" role="${isError ? "alert" : "status"}">
+                <span class="budget-toast-icon" aria-hidden="true">
+                    <i class="bi bi-${icon}"></i>
+                </span>
+                <span class="budget-toast-message">${escapeHTML(text)}</span>
+                <button
+                    type="button"
+                    class="budget-toast-close"
+                    data-dismiss-budget-toast
+                    aria-label="Dismiss notification"
+                >
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
         `;
+
+        budgetToast.classList.add("is-visible");
+
+        if (toastTimer) {
+            window.clearTimeout(toastTimer);
+        }
+
+        toastTimer = window.setTimeout(clearMessage, 4200);
     }
 
     function clearMessage() {
-        message.innerHTML = "";
+        if (toastTimer) {
+            window.clearTimeout(toastTimer);
+            toastTimer = null;
+        }
+
+        if (budgetToast) {
+            budgetToast.classList.remove("is-visible");
+            budgetToast.innerHTML = "";
+        }
     }
+
+    budgetToast?.addEventListener("click", event => {
+        if (event.target.closest("[data-dismiss-budget-toast]")) {
+            clearMessage();
+        }
+    });
 
     function initializeDates() {
         monthNames.forEach((name, index) => {

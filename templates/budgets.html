@@ -23,6 +23,7 @@
     <div class="dashboard-main">
         {% set page_heading = "Budgets" %}
         {% include "partials/app_page_topbar.html" %}
+        <div id="budgetToast" class="budget-toast" aria-live="polite" aria-atomic="true"></div>
         <div class="dashboard-content app-page-content">
 
 <main class="budget-page">
@@ -87,7 +88,6 @@
                     Save Budget
                 </button>
 
-                <div id="message" aria-live="polite"></div>
 
             </form>
 
