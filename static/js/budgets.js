@@ -11,6 +11,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const cancelDeleteButton = document.getElementById("cancelDeleteBudget");
     const confirmDeleteButton = document.getElementById("confirmDeleteBudget");
 
+    const editModal = document.getElementById("editBudgetModal");
+    const editBudgetForm = document.getElementById("editBudgetForm");
+    const editBudgetCategory = document.getElementById("editBudgetCategory");
+    const editBudgetAmount = document.getElementById("editBudgetAmount");
+    const cancelEditButton = document.getElementById("cancelEditBudget");
+    const saveEditButton = document.getElementById("saveEditBudget");
+
     if (!budgetForm) return;
 
     const now = new Date();
@@ -23,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let budgets = [];
     let selectedBudgetId = null;
+    let selectedEditBudgetId = null;
     let previousFocusedElement = null;
 
     const currency = value =>
@@ -286,6 +294,37 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    // Open the dedicated edit modal.
+    function openEditModal(budget) {
+        selectedEditBudgetId = budget.id;
+        previousFocusedElement = document.activeElement;
+
+        editBudgetCategory.textContent = budget.category;
+        editBudgetAmount.value = budget.amount;
+        saveEditButton.disabled = false;
+        saveEditButton.textContent = "Save Changes";
+
+        editModal.classList.add("is-open");
+        editModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("budget-modal-open");
+
+        window.setTimeout(() => editBudgetAmount.focus(), 50);
+    }
+
+    // Close the edit modal and restore focus to the Edit button.
+    function closeEditModal() {
+        editModal.classList.remove("is-open");
+        editModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("budget-modal-open");
+
+        selectedEditBudgetId = null;
+
+        if (previousFocusedElement) {
+            previousFocusedElement.focus();
+            previousFocusedElement = null;
+        }
+    }
+
     // Open custom delete modal
     function openDeleteModal(budgetId) {
         selectedBudgetId = budgetId;
@@ -364,23 +403,70 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!budget) return;
 
-            categorySelect.value = budget.category_id;
-            categorySelect.disabled = true;
-            document.getElementById("amount").value = budget.amount;
-
-            budgetForm.querySelector('button[type="submit"]').textContent =
-                "Update Budget";
-
-            budgetForm.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
-
             clearMessage();
+            openEditModal(budget);
         }
 
         if (deleteButton) {
             openDeleteModal(Number(deleteButton.dataset.delete));
+        }
+    });
+
+    // Edit modal actions.
+    cancelEditButton.addEventListener("click", closeEditModal);
+
+    editModal.addEventListener("click", event => {
+        if (event.target.closest("[data-close-edit-modal]")) {
+            closeEditModal();
+        }
+    });
+
+    editBudgetForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!selectedEditBudgetId) return;
+
+        const selectedBudget = budgets.find(
+            item => item.id === selectedEditBudgetId
+        );
+
+        if (!selectedBudget) {
+            showMessage("The selected budget could not be found.", "error");
+            closeEditModal();
+            return;
+        }
+
+        const amount = editBudgetAmount.value;
+
+        if (!editBudgetForm.reportValidity()) return;
+
+        saveEditButton.disabled = true;
+        saveEditButton.textContent = "Saving...";
+
+        try {
+            const result = await fetchJSON("/budgets/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    category_id: selectedBudget.category_id,
+                    amount,
+                    month: monthSelect.value,
+                    year: yearSelect.value
+                })
+            });
+
+            closeEditModal();
+            await loadBudgets();
+            showMessage(result.message || "Budget updated successfully.");
+
+        } catch (error) {
+            showMessage(error.message, "error");
+
+        } finally {
+            saveEditButton.disabled = false;
+            saveEditButton.textContent = "Save Changes";
         }
     });
 
@@ -394,12 +480,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Escape key
+    // Escape key closes whichever budget modal is open.
     document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            deleteModal.classList.contains("is-open")
-        ) {
+        if (event.key !== "Escape") return;
+
+        if (editModal.classList.contains("is-open")) {
+            closeEditModal();
+        } else if (deleteModal.classList.contains("is-open")) {
             closeDeleteModal();
         }
     });

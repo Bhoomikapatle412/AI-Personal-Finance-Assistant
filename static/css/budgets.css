@@ -737,3 +737,105 @@ body.budget-modal-open {
         height: auto;
     }
 }
+
+
+/* =========================================================
+   BUDGETS — EDIT BUDGET MODAL
+   ========================================================= */
+
+.budget-edit-modal-content {
+    max-width: 440px;
+    padding: 30px;
+    text-align: left;
+}
+
+.budget-edit-modal-icon {
+    margin: 0 0 17px;
+    background: #E5F3ED;
+    color: #16866A;
+}
+
+.budget-edit-modal-content h3 {
+    color: #142234;
+    font-size: 21px;
+}
+
+.budget-edit-modal-content > p {
+    margin: 0 0 22px;
+    max-width: none;
+    color: #7B8793;
+    font-size: 12px;
+}
+
+.budget-edit-category {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid #E1EAE3;
+    border-radius: 11px;
+    background: #F5F8F5;
+}
+
+.budget-edit-category span {
+    color: #788780;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.budget-edit-category strong {
+    color: #176B52;
+    font-size: 14px;
+}
+
+.budget-edit-field {
+    margin-bottom: 23px;
+}
+
+.budget-edit-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344456;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.budget-edit-field .budget-form-control {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#cancelEditBudget {
+    border: 1px solid #DDE6E0;
+    background: #F5F8F5;
+    color: #405148;
+}
+
+#cancelEditBudget:hover {
+    background: #EAF1EC;
+}
+
+#saveEditBudget {
+    border: 1px solid #142234;
+    background: #142234;
+    color: #FFFFFF;
+}
+
+#saveEditBudget:hover {
+    border-color: #16866A;
+    background: #16866A;
+}
+
+#saveEditBudget:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .budget-edit-modal-content {
+        padding: 25px 20px;
+    }
+}
