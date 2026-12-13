@@ -4,6 +4,7 @@
 const API_BASE = "/subscription-bills";
 
 let billsCache = [];
+let billsLoadFailed = false;
 
 let billModal;
 let paymentModal;
@@ -102,7 +103,9 @@ function getStatusClass(status) {
         "due_soon",
         "overdue",
         "paused",
-        "completed"
+        "completed",
+        "cancelled",
+        "ended"
     ];
 
     return allowed.includes(status) ? status : "upcoming";
@@ -115,12 +118,61 @@ function readableStatus(status) {
         due_soon: "Due soon",
         overdue: "Overdue",
         paused: "Paused",
-        completed: "Completed"
+        completed: "Completed",
+        cancelled: "Cancelled",
+        ended: "Ended"
     };
 
     return labels[status] || "Upcoming";
 }
 
+
+function getBillIconClass(bill) {
+    const name = String(bill.name || "").toLowerCase();
+    const category = String(bill.category || "").toLowerCase();
+
+    if (name.includes("spotify")) return "bi-spotify";
+    if (name.includes("youtube")) return "bi-youtube";
+    if (name.includes("netflix") || name.includes("prime video") ||
+        name.includes("disney") || name.includes("hotstar")) {
+        return "bi-play-circle-fill";
+    }
+
+    if (/rent|housing|home/.test(category)) return "bi-house-door";
+    if (/internet|broadband|wifi|recharge|mobile/.test(category)) return "bi-wifi";
+    if (/electric|utilities|water|gas/.test(category)) return "bi-lightning-charge";
+    if (/travel|transport|fuel/.test(category)) return "bi-fuel-pump";
+    if (/health|medical|healthcare/.test(category)) return "bi-heart-pulse";
+    if (/education|books/.test(category)) return "bi-book";
+    if (/food|grocery|shopping/.test(category)) return "bi-basket";
+    if (/entertainment/.test(category)) return "bi-tv";
+
+    return bill.item_type === "subscription" ? "bi-arrow-repeat" : "bi-receipt";
+}
+
+function getDueTimingLabel(bill) {
+    if (bill.status === "cancelled") return "Subscription cancelled";
+    if (bill.status === "ended") return "Bill schedule ended";
+    if (bill.status === "completed") return "Schedule completed";
+    if (!isBillActive(bill)) return "Schedule paused";
+    if (!bill.next_due_date) return "Due date not set";
+
+    const parts = String(bill.next_due_date).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return "Due date unavailable";
+
+    const dueDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const todayParts = getTodayDate().split("-").map(Number);
+    const today = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+    const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
+
+    if (daysUntilDue < 0) {
+        const daysOverdue = Math.abs(daysUntilDue);
+        return "Overdue by " + daysOverdue + (daysOverdue === 1 ? " day" : " days");
+    }
+    if (daysUntilDue === 0) return "Due today";
+    if (daysUntilDue === 1) return "Due tomorrow";
+    return "Due in " + daysUntilDue + " days";
+}
 
 function showAlert(message, type = "success") {
     const alertArea = getElement("alertArea");
@@ -219,21 +271,16 @@ async function loadBills() {
     `;
 
     try {
-        const typeFilter = getElement("typeFilter").value;
-
-        const url = typeFilter !== "all"
-            ? `${API_BASE}/?item_type=${encodeURIComponent(typeFilter)}`
-            : `${API_BASE}/`;
-
-        const result = await apiRequest(url);
+        const result = await apiRequest(`${API_BASE}/`);
 
         billsCache = result.bills || [];
+        billsLoadFailed = false;
 
         renderBills();
-        updateItemsMeta();
 
     } catch (error) {
         billsCache = [];
+        billsLoadFailed = true;
 
         container.innerHTML = `
             <div class="sb-empty-state">
@@ -242,6 +289,7 @@ async function loadBills() {
         `;
 
         updateItemsMeta();
+        updateOverviewCards();
     }
 }
 
@@ -256,6 +304,7 @@ function getFilteredBills() {
     ).trim().toLowerCase();
 
     const statusFilter = getElement("statusFilter").value;
+    const typeFilter = getElement("typeFilter").value;
 
     return billsCache.filter(bill => {
         const searchableText = [
@@ -269,6 +318,9 @@ function getFilteredBills() {
         const matchesSearch =
             !searchTerm || searchableText.includes(searchTerm);
 
+        const matchesType =
+            typeFilter === "all" || bill.item_type === typeFilter;
+
         const active = isBillActive(bill);
 
         let matchesStatus = true;
@@ -276,15 +328,21 @@ function getFilteredBills() {
         if (statusFilter === "active") {
             matchesStatus = active;
         } else if (statusFilter === "paused") {
-            matchesStatus = !active;
+            matchesStatus = !active && bill.status === "paused";
         } else if (
             statusFilter === "overdue" ||
             statusFilter === "due_soon"
         ) {
             matchesStatus = active && bill.status === statusFilter;
+        } else if (
+            statusFilter === "cancelled" ||
+            statusFilter === "ended" ||
+            statusFilter === "completed"
+        ) {
+            matchesStatus = bill.status === statusFilter;
         }
 
-        return matchesSearch && matchesStatus;
+        return matchesSearch && matchesType && matchesStatus;
     });
 }
 
@@ -301,6 +359,63 @@ function updateItemsMeta() {
 }
 
 
+function updateOverviewCards() {
+    const subscriptionCount = getElement("overviewSubscriptionsCount");
+    const billsCount = getElement("overviewBillsCount");
+    const attentionCount = getElement("overviewAttentionCount");
+
+    if (billsLoadFailed) {
+        subscriptionCount.textContent = "—";
+        billsCount.textContent = "—";
+        attentionCount.textContent = "—";
+        getElement("overviewSubscriptionsNote").textContent = "Unable to load schedules";
+        getElement("overviewBillsNote").textContent = "Unable to load schedules";
+        getElement("overviewAttentionNote").textContent = "Check your connection and refresh";
+        return;
+    }
+
+    const activeBills = billsCache.filter(isBillActive);
+    const subscriptions = activeBills.filter(
+        bill => bill.item_type === "subscription"
+    );
+    const bills = activeBills.filter(
+        bill => bill.item_type === "bill"
+    );
+    const overdueCount = activeBills.filter(
+        bill => bill.status === "overdue"
+    ).length;
+    const dueSoonCount = activeBills.filter(
+        bill => bill.status === "due_soon"
+    ).length;
+
+    subscriptionCount.textContent = subscriptions.length;
+    billsCount.textContent = bills.length;
+    attentionCount.textContent = overdueCount + dueSoonCount;
+
+    getElement("overviewSubscriptionsNote").textContent =
+        subscriptions.length === 1 ? "1 active service" : "Active services";
+    getElement("overviewBillsNote").textContent =
+        bills.length === 1 ? "1 active bill schedule" : "Active bill schedules";
+
+    const attentionParts = [];
+    if (overdueCount) {
+        attentionParts.push(
+            `${overdueCount} overdue`
+        );
+    }
+    if (dueSoonCount) {
+        attentionParts.push(
+            `${dueSoonCount} due soon`
+        );
+    }
+
+    getElement("overviewAttentionNote").textContent =
+        attentionParts.length
+            ? attentionParts.join(" · ")
+            : "No payments need attention";
+}
+
+
 // ======================================================
 // RENDER SCHEDULE CARDS
 // ======================================================
@@ -310,6 +425,7 @@ function renderBills() {
     const filteredBills = getFilteredBills();
 
     updateItemsMeta();
+    updateOverviewCards();
 
     if (!filteredBills.length) {
         const hasBills = billsCache.length > 0;
@@ -337,148 +453,69 @@ function renderBills() {
 
     container.innerHTML = filteredBills.map(bill => {
         const active = isBillActive(bill);
-
-        const status = active
-            ? getStatusClass(bill.status)
-            : "paused";
-
+        const cancelled = bill.status === "cancelled" || Boolean(bill.cancelled_at);
+        const status = cancelled
+            ? (bill.item_type === "subscription" ? "cancelled" : "ended")
+            : bill.status === "completed"
+                ? "completed"
+                : active ? getStatusClass(bill.status) : "paused";
+        const timingLabel = getDueTimingLabel(bill);
+        const badgeLabel = timingLabel === "Due today"
+            ? "Due today"
+            : readableStatus(status);
         const id = Number(bill.id);
+        const typeLabel = bill.item_type === "subscription" ? "Subscription" : "Bill";
+        const iconClass = getBillIconClass(bill);
+        const frequencyLabel = String(bill.frequency || "—")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
 
-        const typeLabel = bill.item_type === "subscription"
-            ? "Subscription"
-            : "Bill";
-
-        const iconLabel = bill.item_type === "subscription"
-            ? "SUB"
-            : "BILL";
-
-        return `
-            <div class="sb-card-column">
-
-                <article class="sb-bill-card">
-
-                    <div class="sb-bill-card-top">
-
-                        <div class="sb-bill-identity">
-
-                            <div class="sb-bill-icon">
-                                ${iconLabel}
-                            </div>
-
-                            <div class="sb-bill-title-wrap">
-
-                                <h3 class="sb-bill-name">
-                                    ${escapeHTML(bill.name)}
-                                </h3>
-
-                                <span class="sb-bill-category">
-                                    ${escapeHTML(bill.category || "Uncategorized")}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                        <span class="sb-status-badge status-${status}">
-                            ${escapeHTML(readableStatus(status))}
-                        </span>
-
-                    </div>
-
-                    <div class="sb-bill-amount">
-                        ${formatCurrency(bill.expected_amount)}
-                    </div>
-
-                    <div class="sb-bill-meta">
-                        ${escapeHTML(bill.frequency || "—")} · ${typeLabel}
-                    </div>
-
-                    ${bill.description ? `
-                        <p class="sb-bill-description">
-                            ${escapeHTML(bill.description)}
-                        </p>
-                    ` : ""}
-
-                    <div class="sb-bill-due-row">
-                        <span>Next due date</span>
-                        <strong>${formatDate(bill.next_due_date)}</strong>
-                    </div>
-
-                    <div class="sb-bill-footer">
-
-                        <div class="sb-bill-actions">
-
-                            ${active ? `
-                                <button
-                                    type="button"
-                                    class="btn sb-btn-primary"
-                                    onclick="openPaymentModal(${id})"
-                                >
-                                    Pay
-                                </button>
-                            ` : ""}
-
-                            <button
-                                type="button"
-                                class="btn sb-btn-outline"
-                                onclick="openEditModal(${id})"
-                            >
-                                Edit
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn sb-btn-light"
-                                onclick="viewPaymentHistory(${id})"
-                            >
-                                History
-                            </button>
-
-                        </div>
-
-                        <div class="dropdown">
-
-                            <button
-                                type="button"
-                                class="btn sb-more-button"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                            >
-                                More
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end">
-
-                                <li>
-                                    <button
-                                        type="button"
-                                        class="dropdown-item"
-                                        onclick="toggleBillStatus(${id}, ${!active})"
-                                    >
-                                        ${active ? "Pause" : "Resume"}
-                                    </button>
-                                </li>
-
-                                <li>
-                                    <button
-                                        type="button"
-                                        class="dropdown-item text-danger"
-                                        onclick="deleteBill(${id})"
-                                    >
-                                        Delete
-                                    </button>
-                                </li>
-
-                            </ul>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
-        `;
+        return [
+            '<div class="sb-card-column">',
+            '<article class="sb-bill-card">',
+            '<div class="sb-bill-primary">',
+                '<div class="sb-bill-card-top">',
+                    '<div class="sb-bill-identity">',
+                        '<div class="sb-bill-icon" aria-hidden="true"><i class="bi ' + iconClass + '"></i></div>',
+                        '<div class="sb-bill-title-wrap">',
+                            '<h3 class="sb-bill-name" title="' + escapeHTML(bill.name) + '">' + escapeHTML(bill.name) + '</h3>',
+                            '<span class="sb-bill-category">' + escapeHTML(bill.category || "Uncategorized") + '</span>',
+                        '</div>',
+                    '</div>',
+                    '<span class="sb-status-badge status-' + status + '">' + escapeHTML(badgeLabel) + '</span>',
+                '</div>',
+                '<div class="sb-bill-financials">',
+                    '<strong class="sb-bill-amount">' + formatCurrency(bill.expected_amount) + '</strong>',
+                    '<span class="sb-bill-meta"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>' + escapeHTML(frequencyLabel) + " · " + typeLabel + '</span>',
+                '</div>',
+                bill.description ? '<p class="sb-bill-description">' + escapeHTML(bill.description) + '</p>' : "",
+            '</div>',
+            '<div class="sb-bill-due-block">',
+                '<span class="sb-bill-due-label"><i class="bi bi-calendar-event" aria-hidden="true"></i>Next payment</span>',
+                '<strong class="sb-bill-due-date">' + formatDate(bill.next_due_date) + '</strong>',
+                '<span class="sb-bill-due-caption status-' + status + '">' + escapeHTML(timingLabel) + '</span>',
+            '</div>',
+            '<div class="sb-bill-footer">',
+                '<div class="sb-bill-actions">',
+                    active ? '<button type="button" class="btn sb-btn-primary" onclick="openPaymentModal(' + id + ')" aria-label="Record payment for ' + escapeHTML(bill.name) + '">Pay</button>' : "",
+                    '<button type="button" class="btn sb-btn-outline" onclick="openEditModal(' + id + ')" aria-label="Edit ' + escapeHTML(bill.name) + '">Edit</button>',
+                    '<button type="button" class="btn sb-btn-light" onclick="viewPaymentHistory(' + id + ')" aria-label="View payment history for ' + escapeHTML(bill.name) + '">History</button>',
+                '</div>',
+                '<div class="dropdown">',
+                    '<button type="button" class="btn sb-more-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for ' + escapeHTML(bill.name) + '">More <i class="bi bi-chevron-down" aria-hidden="true"></i></button>',
+                    '<ul class="dropdown-menu dropdown-menu-end">',
+                        cancelled
+                            ? '<li><span class="dropdown-item-text text-muted">' + (bill.item_type === "subscription" ? "Subscription cancelled" : "Bill schedule ended") + '</span></li>'
+                            : '<li><button type="button" class="dropdown-item" onclick="toggleBillStatus(' + id + ', ' + (!active) + ')">' + (active ? "Pause" : "Resume") + '</button></li>' +
+                              '<li><button type="button" class="dropdown-item text-danger" onclick="cancelBill(' + id + ')">' + (bill.item_type === "subscription" ? "Cancel subscription" : "Mark as ended") + '</button></li>',
+                        '<li><hr class="dropdown-divider"></li>',
+                        '<li><button type="button" class="dropdown-item text-danger" onclick="deleteBill(' + id + ')">Delete</button></li>',
+                    '</ul>',
+                '</div>',
+            '</div>',
+            '</article>',
+            '</div>'
+        ].join("");
     }).join("");
 }
 
@@ -510,49 +547,69 @@ async function loadReminders() {
 
         container.innerHTML = reminders.map(item => {
             const bill = item.bill;
-            const overdue = item.status === "overdue";
             const days = Number(item.days_until_due);
+            const overdue = item.status === "overdue";
+            const dueToday = days === 0;
+
+            const urgency = overdue
+                ? "overdue"
+                : dueToday
+                    ? "due_today"
+                    : "due_soon";
+
+            const statusLabel = overdue
+                ? "Overdue"
+                : dueToday
+                    ? "Due today"
+                    : "Due soon";
 
             const dueText = overdue
-                ? `${Math.abs(days)} day(s) overdue`
-                : days === 0
+                ? `Overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`
+                : dueToday
                     ? "Due today"
-                    : `Due in ${days} day(s)`;
+                    : days === 1
+                        ? "Due tomorrow"
+                        : `Due in ${days} days`;
+
+            const reminderIcon = overdue
+                ? "bi-exclamation-lg"
+                : dueToday
+                    ? "bi-calendar-event"
+                    : "bi-clock";
 
             return `
-                <div class="sb-reminder-row">
+                <article class="sb-reminder-row reminder-${urgency}">
+                    <div class="sb-reminder-main">
+                        <div class="sb-reminder-icon" aria-hidden="true">
+                            <i class="bi ${reminderIcon}"></i>
+                        </div>
 
-                    <div class="sb-reminder-info">
-                        <strong>${escapeHTML(bill.name)}</strong>
-                        <span>
-                            ${escapeHTML(dueText)}
-                            · ${formatDate(bill.next_due_date)}
-                        </span>
+                        <div class="sb-reminder-info">
+                            <div class="sb-reminder-titleline">
+                                <strong>${escapeHTML(bill.name)}</strong>
+                                <span class="sb-status-badge status-${urgency}">
+                                    ${statusLabel}
+                                </span>
+                            </div>
+
+                            <span class="sb-reminder-due">
+                                ${escapeHTML(dueText)} · ${formatDate(bill.next_due_date)}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="sb-reminder-right">
-
-                        <strong>
-                            ${formatCurrency(bill.expected_amount)}
-                        </strong>
-
-                        <span class="sb-status-badge status-${
-                            overdue ? "overdue" : "due_soon"
-                        }">
-                            ${overdue ? "Overdue" : "Due soon"}
-                        </span>
-
+                        <strong>${formatCurrency(bill.expected_amount)}</strong>
                         <button
                             type="button"
                             class="btn sb-btn-primary"
                             onclick="openPaymentModal(${Number(bill.id)})"
+                            aria-label="Record payment for ${escapeHTML(bill.name)}"
                         >
                             Pay
                         </button>
-
                     </div>
-
-                </div>
+                </article>
             `;
         }).join("");
 
@@ -882,6 +939,36 @@ async function toggleBillStatus(billId, isActive) {
 }
 
 
+async function cancelBill(billId) {
+    const bill = billsCache.find(item => Number(item.id) === Number(billId));
+    if (!bill || bill.status === "cancelled" || bill.cancelled_at) return;
+
+    const isSubscription = bill.item_type === "subscription";
+    const actionLabel = isSubscription ? "Cancel subscription" : "End bill schedule";
+
+    const confirmed = await confirmAction({
+        title: isSubscription ? "Cancel this subscription?" : "End this bill schedule?",
+        message: isSubscription
+            ? "Future reminders and payments will stop. All previous payment history and ledger entries will be kept."
+            : "This bill schedule will stop. All previous payment history and ledger entries will be kept.",
+        confirmText: isSubscription ? "Cancel subscription" : "End schedule",
+        confirmStyle: "danger"
+    });
+
+    if (!confirmed) return;
+
+    try {
+        const result = await apiRequest(`${API_BASE}/${billId}/cancel`, {
+            method: "PATCH"
+        });
+        showAlert(result.message || actionLabel + " completed. Payment history was preserved.");
+        await refreshDashboard();
+    } catch (error) {
+        showAlert(error.message, "danger");
+    }
+}
+
+
 // ======================================================
 // DELETE SUBSCRIPTION / BILL
 // ======================================================
@@ -899,7 +986,7 @@ async function deleteBill(billId) {
         if (payments.length > 0) {
             await showInfoPopup(
                 "Cannot delete this schedule",
-                "This schedule has payment history and cannot be deleted. You can pause it instead."
+                "This schedule has payment history and cannot be deleted. Cancel it to stop future reminders while preserving payment history."
             );
 
             return;
@@ -935,7 +1022,7 @@ async function deleteBill(billId) {
         if (/payment history|cannot be deleted/i.test(error.message)) {
             await showInfoPopup(
                 "Cannot delete this schedule",
-                "This schedule has payment history and cannot be deleted. You can pause it instead."
+                "This schedule has payment history and cannot be deleted. Cancel it to stop future reminders while preserving payment history."
             );
         } else {
             showAlert(error.message, "danger");
@@ -1171,7 +1258,7 @@ function initializeSubscriptionBillsPage() {
 
     getElement("typeFilter").addEventListener(
         "change",
-        loadBills
+        renderBills
     );
 
     getElement("statusFilter").addEventListener(
@@ -1215,6 +1302,7 @@ window.loadPaymentHistory = loadPaymentHistory;
 
 window.viewPaymentHistory = viewPaymentHistory;
 window.toggleBillStatus = toggleBillStatus;
+window.cancelBill = cancelBill;
 window.deleteBill = deleteBill;
 
 window.refreshDashboard = refreshDashboard;
