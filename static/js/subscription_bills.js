@@ -103,7 +103,8 @@ function getStatusClass(status) {
         "due_soon",
         "overdue",
         "paused",
-        "completed"
+        "completed",
+        "cancelled"
     ];
 
     return allowed.includes(status) ? status : "upcoming";
@@ -116,7 +117,8 @@ function readableStatus(status) {
         due_soon: "Due soon",
         overdue: "Overdue",
         paused: "Paused",
-        completed: "Completed"
+        completed: "Completed",
+        cancelled: "Cancelled"
     };
 
     return labels[status] || "Upcoming";
@@ -147,6 +149,7 @@ function getBillIconClass(bill) {
 }
 
 function getDueTimingLabel(bill) {
+    if (bill.status === "cancelled") return "Schedule cancelled";
     if (bill.status === "completed") return "Schedule completed";
     if (!isBillActive(bill)) return "Schedule paused";
     if (!bill.next_due_date) return "Due date not set";
@@ -322,12 +325,17 @@ function getFilteredBills() {
         if (statusFilter === "active") {
             matchesStatus = active;
         } else if (statusFilter === "paused") {
-            matchesStatus = !active;
+            matchesStatus = !active && bill.status === "paused";
         } else if (
             statusFilter === "overdue" ||
             statusFilter === "due_soon"
         ) {
             matchesStatus = active && bill.status === statusFilter;
+        } else if (
+            statusFilter === "cancelled" ||
+            statusFilter === "completed"
+        ) {
+            matchesStatus = bill.status === statusFilter;
         }
 
         return matchesSearch && matchesType && matchesStatus;
@@ -441,9 +449,12 @@ function renderBills() {
 
     container.innerHTML = filteredBills.map(bill => {
         const active = isBillActive(bill);
-        const status = bill.status === "completed"
-            ? "completed"
-            : active ? getStatusClass(bill.status) : "paused";
+        const cancelled = bill.status === "cancelled" || Boolean(bill.cancelled_at);
+        const status = cancelled
+            ? "cancelled"
+            : bill.status === "completed"
+                ? "completed"
+                : active ? getStatusClass(bill.status) : "paused";
         const timingLabel = getDueTimingLabel(bill);
         const badgeLabel = timingLabel === "Due today"
             ? "Due today"
@@ -489,7 +500,11 @@ function renderBills() {
                 '<div class="dropdown">',
                     '<button type="button" class="btn sb-more-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for ' + escapeHTML(bill.name) + '">More <i class="bi bi-chevron-down" aria-hidden="true"></i></button>',
                     '<ul class="dropdown-menu dropdown-menu-end">',
-                        '<li><button type="button" class="dropdown-item" onclick="toggleBillStatus(' + id + ', ' + (!active) + ')">' + (active ? "Pause" : "Resume") + '</button></li>',
+                        cancelled
+                            ? '<li><span class="dropdown-item-text text-muted">Schedule cancelled</span></li>'
+                            : '<li><button type="button" class="dropdown-item" onclick="toggleBillStatus(' + id + ', ' + (!active) + ')">' + (active ? "Pause" : "Resume") + '</button></li>' +
+                              '<li><button type="button" class="dropdown-item text-danger" onclick="cancelBill(' + id + ')">' + (bill.item_type === "subscription" ? "Cancel subscription" : "Mark as ended") + '</button></li>',
+                        '<li><hr class="dropdown-divider"></li>',
                         '<li><button type="button" class="dropdown-item text-danger" onclick="deleteBill(' + id + ')">Delete</button></li>',
                     '</ul>',
                 '</div>',
@@ -920,6 +935,36 @@ async function toggleBillStatus(billId, isActive) {
 }
 
 
+async function cancelBill(billId) {
+    const bill = billsCache.find(item => Number(item.id) === Number(billId));
+    if (!bill || bill.status === "cancelled" || bill.cancelled_at) return;
+
+    const isSubscription = bill.item_type === "subscription";
+    const actionLabel = isSubscription ? "Cancel subscription" : "End bill schedule";
+
+    const confirmed = await confirmAction({
+        title: isSubscription ? "Cancel this subscription?" : "End this bill schedule?",
+        message: isSubscription
+            ? "Future reminders and payments will stop. All previous payment history and ledger entries will be kept."
+            : "This bill schedule will stop. All previous payment history and ledger entries will be kept.",
+        confirmText: isSubscription ? "Cancel subscription" : "End schedule",
+        confirmStyle: "danger"
+    });
+
+    if (!confirmed) return;
+
+    try {
+        const result = await apiRequest(`${API_BASE}/${billId}/cancel`, {
+            method: "PATCH"
+        });
+        showAlert(result.message || actionLabel + " completed. Payment history was preserved.");
+        await refreshDashboard();
+    } catch (error) {
+        showAlert(error.message, "danger");
+    }
+}
+
+
 // ======================================================
 // DELETE SUBSCRIPTION / BILL
 // ======================================================
@@ -937,7 +982,7 @@ async function deleteBill(billId) {
         if (payments.length > 0) {
             await showInfoPopup(
                 "Cannot delete this schedule",
-                "This schedule has payment history and cannot be deleted. You can pause it instead."
+                "This schedule has payment history and cannot be deleted. Cancel it to stop future reminders while preserving payment history."
             );
 
             return;
@@ -973,7 +1018,7 @@ async function deleteBill(billId) {
         if (/payment history|cannot be deleted/i.test(error.message)) {
             await showInfoPopup(
                 "Cannot delete this schedule",
-                "This schedule has payment history and cannot be deleted. You can pause it instead."
+                "This schedule has payment history and cannot be deleted. Cancel it to stop future reminders while preserving payment history."
             );
         } else {
             showAlert(error.message, "danger");
@@ -1253,6 +1298,7 @@ window.loadPaymentHistory = loadPaymentHistory;
 
 window.viewPaymentHistory = viewPaymentHistory;
 window.toggleBillStatus = toggleBillStatus;
+window.cancelBill = cancelBill;
 window.deleteBill = deleteBill;
 
 window.refreshDashboard = refreshDashboard;
