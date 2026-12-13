@@ -123,6 +123,51 @@ function readableStatus(status) {
 }
 
 
+function getBillIconClass(bill) {
+    const name = String(bill.name || "").toLowerCase();
+    const category = String(bill.category || "").toLowerCase();
+
+    if (name.includes("spotify")) return "bi-spotify";
+    if (name.includes("youtube")) return "bi-youtube";
+    if (name.includes("netflix") || name.includes("prime video") ||
+        name.includes("disney") || name.includes("hotstar")) {
+        return "bi-play-circle-fill";
+    }
+
+    if (/rent|housing|home/.test(category)) return "bi-house-door";
+    if (/internet|broadband|wifi|recharge|mobile/.test(category)) return "bi-wifi";
+    if (/electric|utilities|water|gas/.test(category)) return "bi-lightning-charge";
+    if (/travel|transport|fuel/.test(category)) return "bi-fuel-pump";
+    if (/health|medical|healthcare/.test(category)) return "bi-heart-pulse";
+    if (/education|books/.test(category)) return "bi-book";
+    if (/food|grocery|shopping/.test(category)) return "bi-basket";
+    if (/entertainment/.test(category)) return "bi-tv";
+
+    return bill.item_type === "subscription" ? "bi-arrow-repeat" : "bi-receipt";
+}
+
+function getDueTimingLabel(bill) {
+    if (!isBillActive(bill)) return "Schedule paused";
+    if (bill.status === "completed") return "Schedule completed";
+    if (!bill.next_due_date) return "Due date not set";
+
+    const parts = String(bill.next_due_date).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return "Due date unavailable";
+
+    const dueDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const todayParts = getTodayDate().split("-").map(Number);
+    const today = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+    const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
+
+    if (daysUntilDue < 0) {
+        const daysOverdue = Math.abs(daysUntilDue);
+        return "Overdue by " + daysOverdue + (daysOverdue === 1 ? " day" : " days");
+    }
+    if (daysUntilDue === 0) return "Due today";
+    if (daysUntilDue === 1) return "Due tomorrow";
+    return "Due in " + daysUntilDue + " days";
+}
+
 function showAlert(message, type = "success") {
     const alertArea = getElement("alertArea");
 
@@ -396,148 +441,56 @@ function renderBills() {
 
     container.innerHTML = filteredBills.map(bill => {
         const active = isBillActive(bill);
-
-        const status = active
-            ? getStatusClass(bill.status)
-            : "paused";
-
+        const status = active ? getStatusClass(bill.status) : "paused";
         const id = Number(bill.id);
+        const typeLabel = bill.item_type === "subscription" ? "Subscription" : "Bill";
+        const iconClass = getBillIconClass(bill);
+        const frequencyLabel = String(bill.frequency || "—")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
 
-        const typeLabel = bill.item_type === "subscription"
-            ? "Subscription"
-            : "Bill";
-
-        const iconLabel = bill.item_type === "subscription"
-            ? "SUB"
-            : "BILL";
-
-        return `
-            <div class="sb-card-column">
-
-                <article class="sb-bill-card">
-
-                    <div class="sb-bill-card-top">
-
-                        <div class="sb-bill-identity">
-
-                            <div class="sb-bill-icon">
-                                ${iconLabel}
-                            </div>
-
-                            <div class="sb-bill-title-wrap">
-
-                                <h3 class="sb-bill-name">
-                                    ${escapeHTML(bill.name)}
-                                </h3>
-
-                                <span class="sb-bill-category">
-                                    ${escapeHTML(bill.category || "Uncategorized")}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                        <span class="sb-status-badge status-${status}">
-                            ${escapeHTML(readableStatus(status))}
-                        </span>
-
-                    </div>
-
-                    <div class="sb-bill-amount">
-                        ${formatCurrency(bill.expected_amount)}
-                    </div>
-
-                    <div class="sb-bill-meta">
-                        ${escapeHTML(bill.frequency || "—")} · ${typeLabel}
-                    </div>
-
-                    ${bill.description ? `
-                        <p class="sb-bill-description">
-                            ${escapeHTML(bill.description)}
-                        </p>
-                    ` : ""}
-
-                    <div class="sb-bill-due-row">
-                        <span>Next due date</span>
-                        <strong>${formatDate(bill.next_due_date)}</strong>
-                    </div>
-
-                    <div class="sb-bill-footer">
-
-                        <div class="sb-bill-actions">
-
-                            ${active ? `
-                                <button
-                                    type="button"
-                                    class="btn sb-btn-primary"
-                                    onclick="openPaymentModal(${id})"
-                                >
-                                    Pay
-                                </button>
-                            ` : ""}
-
-                            <button
-                                type="button"
-                                class="btn sb-btn-outline"
-                                onclick="openEditModal(${id})"
-                            >
-                                Edit
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn sb-btn-light"
-                                onclick="viewPaymentHistory(${id})"
-                            >
-                                History
-                            </button>
-
-                        </div>
-
-                        <div class="dropdown">
-
-                            <button
-                                type="button"
-                                class="btn sb-more-button"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                            >
-                                More
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end">
-
-                                <li>
-                                    <button
-                                        type="button"
-                                        class="dropdown-item"
-                                        onclick="toggleBillStatus(${id}, ${!active})"
-                                    >
-                                        ${active ? "Pause" : "Resume"}
-                                    </button>
-                                </li>
-
-                                <li>
-                                    <button
-                                        type="button"
-                                        class="dropdown-item text-danger"
-                                        onclick="deleteBill(${id})"
-                                    >
-                                        Delete
-                                    </button>
-                                </li>
-
-                            </ul>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
-        `;
+        return [
+            '<div class="sb-card-column">',
+            '<article class="sb-bill-card">',
+            '<div class="sb-bill-primary">',
+                '<div class="sb-bill-card-top">',
+                    '<div class="sb-bill-identity">',
+                        '<div class="sb-bill-icon" aria-hidden="true"><i class="bi ' + iconClass + '"></i></div>',
+                        '<div class="sb-bill-title-wrap">',
+                            '<h3 class="sb-bill-name" title="' + escapeHTML(bill.name) + '">' + escapeHTML(bill.name) + '</h3>',
+                            '<span class="sb-bill-category">' + escapeHTML(bill.category || "Uncategorized") + '</span>',
+                        '</div>',
+                    '</div>',
+                    '<span class="sb-status-badge status-' + status + '">' + escapeHTML(readableStatus(status)) + '</span>',
+                '</div>',
+                '<div class="sb-bill-financials">',
+                    '<strong class="sb-bill-amount">' + formatCurrency(bill.expected_amount) + '</strong>',
+                    '<span class="sb-bill-meta"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>' + escapeHTML(frequencyLabel) + " · " + typeLabel + '</span>',
+                '</div>',
+                bill.description ? '<p class="sb-bill-description">' + escapeHTML(bill.description) + '</p>' : "",
+            '</div>',
+            '<div class="sb-bill-due-block">',
+                '<span class="sb-bill-due-label"><i class="bi bi-calendar-event" aria-hidden="true"></i>Next payment</span>',
+                '<strong class="sb-bill-due-date">' + formatDate(bill.next_due_date) + '</strong>',
+                '<span class="sb-bill-due-caption status-' + status + '">' + escapeHTML(getDueTimingLabel(bill)) + '</span>',
+            '</div>',
+            '<div class="sb-bill-footer">',
+                '<div class="sb-bill-actions">',
+                    active ? '<button type="button" class="btn sb-btn-primary" onclick="openPaymentModal(' + id + ')" aria-label="Record payment for ' + escapeHTML(bill.name) + '">Pay</button>' : "",
+                    '<button type="button" class="btn sb-btn-outline" onclick="openEditModal(' + id + ')" aria-label="Edit ' + escapeHTML(bill.name) + '">Edit</button>',
+                    '<button type="button" class="btn sb-btn-light" onclick="viewPaymentHistory(' + id + ')" aria-label="View payment history for ' + escapeHTML(bill.name) + '">History</button>',
+                '</div>',
+                '<div class="dropdown">',
+                    '<button type="button" class="btn sb-more-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for ' + escapeHTML(bill.name) + '">More <i class="bi bi-chevron-down" aria-hidden="true"></i></button>',
+                    '<ul class="dropdown-menu dropdown-menu-end">',
+                        '<li><button type="button" class="dropdown-item" onclick="toggleBillStatus(' + id + ', ' + (!active) + ')">' + (active ? "Pause" : "Resume") + '</button></li>',
+                        '<li><button type="button" class="dropdown-item text-danger" onclick="deleteBill(' + id + ')">Delete</button></li>',
+                    '</ul>',
+                '</div>',
+            '</div>',
+            '</article>',
+            '</div>'
+        ].join("");
     }).join("");
 }
 
