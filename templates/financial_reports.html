@@ -47,6 +47,10 @@
     <!-- FILTERS AND EXPORTS -->
 
     <section class="analytics-toolbar">
+        <div class="toolbar-title">
+            <span class="toolbar-kicker">CUSTOMIZE YOUR REPORT</span>
+            <strong>Reporting filters</strong>
+        </div>
 
         <form method="GET" action="{{ url_for('financial_reports.financial_reports_page') }}" class="analytics-filter-form">
 
@@ -206,11 +210,6 @@
         </div>
 
         <div class="additional-metric">
-            <span>Net expenses</span>
-            <strong>₹{{ "{:,.2f}".format(summary.net_expenses) }}</strong>
-        </div>
-
-        <div class="additional-metric">
             <span>Savings</span>
             <strong>₹{{ "{:,.2f}".format(summary.savings) }}</strong>
         </div>
@@ -326,6 +325,8 @@
         </div>
 
 
+        <div class="analytics-details-grid">
+
         <!-- CATEGORY TABLE -->
 
         <div class="analytics-panel details-panel">
@@ -422,6 +423,8 @@
                     No payment method data available.
                 </div>
             {% endif %}
+
+        </div>
 
         </div>
 
