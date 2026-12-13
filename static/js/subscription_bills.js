@@ -147,8 +147,8 @@ function getBillIconClass(bill) {
 }
 
 function getDueTimingLabel(bill) {
-    if (!isBillActive(bill)) return "Schedule paused";
     if (bill.status === "completed") return "Schedule completed";
+    if (!isBillActive(bill)) return "Schedule paused";
     if (!bill.next_due_date) return "Due date not set";
 
     const parts = String(bill.next_due_date).split("-").map(Number);
@@ -441,7 +441,13 @@ function renderBills() {
 
     container.innerHTML = filteredBills.map(bill => {
         const active = isBillActive(bill);
-        const status = active ? getStatusClass(bill.status) : "paused";
+        const status = bill.status === "completed"
+            ? "completed"
+            : active ? getStatusClass(bill.status) : "paused";
+        const timingLabel = getDueTimingLabel(bill);
+        const badgeLabel = timingLabel === "Due today"
+            ? "Due today"
+            : readableStatus(status);
         const id = Number(bill.id);
         const typeLabel = bill.item_type === "subscription" ? "Subscription" : "Bill";
         const iconClass = getBillIconClass(bill);
@@ -461,7 +467,7 @@ function renderBills() {
                             '<span class="sb-bill-category">' + escapeHTML(bill.category || "Uncategorized") + '</span>',
                         '</div>',
                     '</div>',
-                    '<span class="sb-status-badge status-' + status + '">' + escapeHTML(readableStatus(status)) + '</span>',
+                    '<span class="sb-status-badge status-' + status + '">' + escapeHTML(badgeLabel) + '</span>',
                 '</div>',
                 '<div class="sb-bill-financials">',
                     '<strong class="sb-bill-amount">' + formatCurrency(bill.expected_amount) + '</strong>',
@@ -472,7 +478,7 @@ function renderBills() {
             '<div class="sb-bill-due-block">',
                 '<span class="sb-bill-due-label"><i class="bi bi-calendar-event" aria-hidden="true"></i>Next payment</span>',
                 '<strong class="sb-bill-due-date">' + formatDate(bill.next_due_date) + '</strong>',
-                '<span class="sb-bill-due-caption status-' + status + '">' + escapeHTML(getDueTimingLabel(bill)) + '</span>',
+                '<span class="sb-bill-due-caption status-' + status + '">' + escapeHTML(timingLabel) + '</span>',
             '</div>',
             '<div class="sb-bill-footer">',
                 '<div class="sb-bill-actions">',
