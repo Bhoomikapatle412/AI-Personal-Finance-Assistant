@@ -1,6 +1,15 @@
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 instance/
 .env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
 templates/dashboard_backup.html
