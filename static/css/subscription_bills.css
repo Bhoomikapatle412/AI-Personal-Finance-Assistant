@@ -1442,7 +1442,7 @@
 }
 
 .subscriptions-page .sb-reminder-empty::before {
-    content: "\\2713";
+    content: "✓";
     display: inline-flex;
     align-items: center;
     justify-content: center;
