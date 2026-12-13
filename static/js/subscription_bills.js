@@ -104,7 +104,8 @@ function getStatusClass(status) {
         "overdue",
         "paused",
         "completed",
-        "cancelled"
+        "cancelled",
+        "ended"
     ];
 
     return allowed.includes(status) ? status : "upcoming";
@@ -118,7 +119,8 @@ function readableStatus(status) {
         overdue: "Overdue",
         paused: "Paused",
         completed: "Completed",
-        cancelled: "Cancelled"
+        cancelled: "Cancelled",
+        ended: "Ended"
     };
 
     return labels[status] || "Upcoming";
@@ -149,7 +151,8 @@ function getBillIconClass(bill) {
 }
 
 function getDueTimingLabel(bill) {
-    if (bill.status === "cancelled") return "Schedule cancelled";
+    if (bill.status === "cancelled") return "Subscription cancelled";
+    if (bill.status === "ended") return "Bill schedule ended";
     if (bill.status === "completed") return "Schedule completed";
     if (!isBillActive(bill)) return "Schedule paused";
     if (!bill.next_due_date) return "Due date not set";
@@ -333,6 +336,7 @@ function getFilteredBills() {
             matchesStatus = active && bill.status === statusFilter;
         } else if (
             statusFilter === "cancelled" ||
+            statusFilter === "ended" ||
             statusFilter === "completed"
         ) {
             matchesStatus = bill.status === statusFilter;
@@ -451,7 +455,7 @@ function renderBills() {
         const active = isBillActive(bill);
         const cancelled = bill.status === "cancelled" || Boolean(bill.cancelled_at);
         const status = cancelled
-            ? "cancelled"
+            ? (bill.item_type === "subscription" ? "cancelled" : "ended")
             : bill.status === "completed"
                 ? "completed"
                 : active ? getStatusClass(bill.status) : "paused";
@@ -501,7 +505,7 @@ function renderBills() {
                     '<button type="button" class="btn sb-more-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for ' + escapeHTML(bill.name) + '">More <i class="bi bi-chevron-down" aria-hidden="true"></i></button>',
                     '<ul class="dropdown-menu dropdown-menu-end">',
                         cancelled
-                            ? '<li><span class="dropdown-item-text text-muted">Schedule cancelled</span></li>'
+                            ? '<li><span class="dropdown-item-text text-muted">' + (bill.item_type === "subscription" ? "Subscription cancelled" : "Bill schedule ended") + '</span></li>'
                             : '<li><button type="button" class="dropdown-item" onclick="toggleBillStatus(' + id + ', ' + (!active) + ')">' + (active ? "Pause" : "Resume") + '</button></li>' +
                               '<li><button type="button" class="dropdown-item text-danger" onclick="cancelBill(' + id + ')">' + (bill.item_type === "subscription" ? "Cancel subscription" : "Mark as ended") + '</button></li>',
                         '<li><hr class="dropdown-divider"></li>',
