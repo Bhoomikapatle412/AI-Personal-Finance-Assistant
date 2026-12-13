@@ -386,11 +386,14 @@
                                     Select Category
                                 </option>
 
-                                {% for category in categories %}
-                                <option value="{{ category.id }}">
-                                    {{ category.icon or '' }}
-                                    {{ category.name }}
-                                </option>
+                                {% for group in category_groups %}
+                                <optgroup label="{{ group.label }}">
+                                    {% for category in group.categories %}
+                                    <option value="{{ category.id }}">
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
                                 {% endfor %}
 
                             </select>
