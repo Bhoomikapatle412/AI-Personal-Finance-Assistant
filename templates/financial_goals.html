@@ -28,10 +28,10 @@
     <section class="goals-header d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
             <span class="goals-eyebrow">PLAN YOUR FUTURE</span>
-            <h1>Financial Goals</h1>
+            <h1>Plan with purpose.</h1>
             <p class="mb-0">
-                Turn your financial dreams into achievable milestones.
-                Plan, save, and track your progress.
+                Set a target, build a savings habit, and track every milestone
+                along the way.
             </p>
         </div>
 
@@ -90,6 +90,14 @@
         </div>
     </section>
 
+    <!-- OVERALL SAVINGS PROGRESS -->
+    <section
+        id="overallSavingsProgress"
+        class="overall-savings-progress mb-5"
+        aria-label="Overall savings progress"
+        hidden>
+    </section>
+
     <!-- SAVINGS GOALS -->
     <section class="goals-list-section mb-5">
 
@@ -97,8 +105,9 @@
 
             <div>
                 <h2 class="goals-section-title mb-1">Your Savings Goals</h2>
-                <p class="text-muted small mb-0">
+                <p class="text-muted small mb-0 goals-list-description">
                     Keep track of every milestone on your savings journey.
+                    <span id="overdueGoalsSummary" class="overdue-goals-summary" hidden></span>
                 </p>
             </div>
 
