@@ -544,3 +544,420 @@
         padding: 12px;
     }
 }
+
+
+/* =========================================================
+   FINANCIAL GOALS — POLISH
+   ========================================================= */
+
+/* Keep the topbar as the page title and make this an action-led intro. */
+.goals-header {
+    align-items: flex-end !important;
+    margin-bottom: 28px;
+}
+
+.goals-header h1 {
+    font-size: 1.85rem;
+    margin-bottom: 6px;
+}
+
+.goals-header p {
+    max-width: 660px;
+}
+
+/* Overall savings progress */
+.overall-savings-panel {
+    padding: 22px 25px;
+    background: var(--goals-white);
+    border: 1px solid var(--goals-border);
+    border-radius: var(--goals-radius);
+    box-shadow: var(--goals-shadow);
+}
+
+.overall-savings-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.overall-savings-eyebrow,
+.goal-card-eyebrow,
+.empty-state-eyebrow {
+    display: inline-block;
+    color: var(--goals-emerald);
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 1.15px;
+}
+
+.overall-savings-heading h2 {
+    margin: 5px 0 4px;
+    color: var(--goals-navy);
+    font-size: 1.08rem;
+    font-weight: 750;
+}
+
+.overall-savings-heading p {
+    margin: 0;
+    color: var(--goals-muted);
+    font-size: 0.84rem;
+}
+
+.overall-savings-percentage {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.overall-savings-percentage strong {
+    color: var(--goals-emerald);
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.overall-savings-percentage span {
+    margin-top: 4px;
+    color: var(--goals-muted);
+    font-size: 0.72rem;
+}
+
+.overall-savings-track {
+    height: 11px;
+    margin: 18px 0 16px;
+    overflow: hidden;
+    background: #E9EEEB;
+    border-radius: 30px;
+}
+
+.overall-savings-fill {
+    height: 100%;
+    min-width: 0;
+    background: linear-gradient(90deg, var(--goals-emerald), var(--goals-mint));
+    border-radius: inherit;
+    transition: width 0.45s ease;
+}
+
+.overall-savings-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.overall-savings-breakdown > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.overall-savings-breakdown span,
+.goal-field-label {
+    color: var(--goals-muted);
+    font-size: 0.73rem;
+    font-weight: 600;
+}
+
+.overall-savings-breakdown strong {
+    color: var(--goals-text);
+    font-size: 0.94rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+/* Overdue count sits beside the goals description. */
+.overdue-goals-summary {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    color: #B64F4B;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+/* Goal cards: consistent height and clearer savings hierarchy. */
+.goal-card {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.goal-card .card-body {
+    display: flex;
+    flex-direction: column;
+    padding: 21px;
+}
+
+.goal-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.goal-card-title {
+    min-width: 0;
+}
+
+.goal-card-eyebrow {
+    margin-bottom: 5px;
+    color: #8A98A4;
+    font-size: 0.61rem;
+}
+
+.goal-card h5 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.goal-card-heading .badge {
+    margin-top: 3px;
+}
+
+.goal-description {
+    min-height: 40px;
+    margin: 0 0 17px;
+    font-size: 0.82rem;
+}
+
+.goal-savings-summary {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: #F6F9F7;
+    border: 1px solid #EDF1EE;
+    border-radius: 12px;
+}
+
+.goal-saved-amount,
+.goal-target-amount {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.goal-saved-amount strong {
+    color: var(--goals-emerald);
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.goal-target-amount {
+    text-align: right;
+}
+
+.goal-target-amount strong {
+    color: var(--goals-navy);
+    font-size: 0.94rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.goal-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 17px 0 8px;
+    color: var(--goals-muted);
+    font-size: 0.78rem;
+}
+
+.goal-progress-heading strong {
+    color: var(--goals-navy);
+    font-size: 0.82rem;
+    font-weight: 750;
+}
+
+.goal-card .goal-progress {
+    height: 8px;
+    margin-bottom: 17px !important;
+    background: #E9EEEB;
+}
+
+.goal-details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 10px;
+}
+
+.goal-detail-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding: 11px 12px;
+    background: #FBFCFB;
+    border: 1px solid var(--goals-border);
+    border-radius: 10px;
+}
+
+.goal-detail-item > span {
+    color: var(--goals-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.goal-detail-item > strong {
+    color: var(--goals-text);
+    font-size: 0.82rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.goal-detail-item > small {
+    color: var(--goals-muted);
+    font-size: 0.7rem;
+}
+
+.goal-deadline-danger > strong {
+    color: #B64F4B;
+}
+
+.goal-deadline-warning > strong {
+    color: #A96B20;
+}
+
+.goal-deadline-success > strong {
+    color: #13724F;
+}
+
+.goal-monthly-hint {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 12px;
+    color: var(--goals-muted);
+    font-size: 0.76rem;
+}
+
+.goal-monthly-hint i {
+    color: var(--goals-emerald);
+}
+
+.goal-monthly-hint strong {
+    color: var(--goals-text);
+}
+
+.goal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px !important;
+    margin-top: auto;
+    padding-top: 17px;
+}
+
+.goal-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    font-size: 0.74rem;
+    padding: 7px 9px;
+}
+
+/* A more purposeful first-use state. */
+.empty-state {
+    padding: 38px 24px;
+    border-style: solid;
+    border-color: var(--goals-border);
+    box-shadow: var(--goals-shadow);
+}
+
+.empty-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 13px;
+    color: var(--goals-emerald);
+    background: #E4F5ED;
+    border-radius: 16px;
+    font-size: 1.5rem;
+}
+
+.empty-state-eyebrow {
+    margin-bottom: 6px;
+}
+
+.empty-state h4 {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+}
+
+.empty-state p {
+    max-width: 470px;
+    margin-bottom: 17px;
+    font-size: 0.87rem;
+}
+
+.empty-state .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.empty-state-footnote {
+    display: block;
+    margin-top: 11px;
+    color: var(--goals-muted);
+    font-size: 0.72rem;
+}
+
+@media (max-width: 768px) {
+    .goals-header h1 {
+        font-size: 1.65rem;
+    }
+
+    .overall-savings-panel {
+        padding: 19px;
+    }
+
+    .goal-card .card-body {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 576px) {
+    .goals-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .overall-savings-heading {
+        gap: 12px;
+    }
+
+    .overall-savings-percentage strong {
+        font-size: 1.45rem;
+    }
+
+    .overall-savings-breakdown {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 12px;
+    }
+
+    .overall-savings-breakdown > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .goal-saved-amount strong {
+        font-size: 1.2rem;
+    }
+
+    .goal-actions .btn {
+        flex: 1 1 calc(50% - 7px);
+    }
+
+    .empty-state {
+        padding: 32px 18px;
+    }
+}
