@@ -1471,3 +1471,14 @@
         margin-left: auto;
     }
 }
+
+
+/* Cancelled schedules remain visible for historical reference. */
+.subscriptions-page .sb-status-badge.status-cancelled {
+    color: #66717D;
+    background: #E9ECEF;
+}
+
+.subscriptions-page .sb-bill-due-caption.status-cancelled {
+    color: #66717D;
+}
