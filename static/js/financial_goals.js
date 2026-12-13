@@ -169,6 +169,19 @@ function showAlert(message, type = "success") {
         </div>
     `;
 
+    const alertElement = container.querySelector(".alert");
+    window.setTimeout(() => {
+        if (!alertElement || !alertElement.isConnected) {
+            return;
+        }
+
+        if (window.bootstrap && window.bootstrap.Alert) {
+            window.bootstrap.Alert.getOrCreateInstance(alertElement).close();
+        } else {
+            alertElement.remove();
+        }
+    }, 4500);
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -237,7 +250,7 @@ function updateOverview() {
     ).length;
 
     const activeGoals = financialGoals.filter(
-        goal => !goal.is_completed
+        goal => !goal.is_completed && !goal.is_overdue
     ).length;
 
     document.getElementById("totalGoals").textContent = totalGoals;
@@ -256,6 +269,101 @@ function updateOverview() {
         goalCountLabel.textContent =
             `${totalGoals} goal${totalGoals === 1 ? "" : "s"}`;
     }
+
+    updateOverdueGoalsSummary();
+}
+
+
+// -----------------------------------------------------
+// OVERDUE GOAL SUMMARY
+// -----------------------------------------------------
+
+function updateOverdueGoalsSummary() {
+    const summary = document.getElementById("overdueGoalsSummary");
+
+    if (!summary) {
+        return;
+    }
+
+    const overdueCount = financialGoals.filter(
+        goal => goal.is_overdue && !goal.is_completed
+    ).length;
+
+    summary.hidden = overdueCount === 0;
+    summary.textContent = overdueCount
+        ? ` • ${overdueCount} overdue`
+        : "";
+}
+
+
+// -----------------------------------------------------
+// GOAL DEADLINE DISPLAY
+// -----------------------------------------------------
+
+function getGoalDeadlineInfo(goal) {
+    if (!goal.target_date) {
+        return {
+            message: "No deadline set",
+            date: "Add a target date when you're ready",
+            tone: "muted"
+        };
+    }
+
+    const parts = goal.target_date.split("-").map(Number);
+    const target = new Date(parts[0], parts[1] - 1, parts[2]);
+    target.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const dayDifference = Math.round(
+        (target.getTime() - today.getTime()) / 86400000
+    );
+
+    const formattedDate = new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    }).format(target);
+
+    if (goal.is_completed) {
+        return {
+            message: "Goal completed",
+            date: formattedDate,
+            tone: "success"
+        };
+    }
+
+    if (goal.is_overdue || dayDifference < 0) {
+        const overdueDays = Math.max(1, Math.abs(dayDifference));
+        return {
+            message: `Overdue by ${overdueDays} day${overdueDays === 1 ? "" : "s"}`,
+            date: formattedDate,
+            tone: "danger"
+        };
+    }
+
+    if (dayDifference === 0) {
+        return {
+            message: "Due today",
+            date: formattedDate,
+            tone: "warning"
+        };
+    }
+
+    if (dayDifference <= 7) {
+        return {
+            message: `${dayDifference} day${dayDifference === 1 ? "" : "s"} left`,
+            date: formattedDate,
+            tone: "warning"
+        };
+    }
+
+    return {
+        message: `${dayDifference} days left`,
+        date: formattedDate,
+        tone: "normal"
+    };
 }
 
 
@@ -302,16 +410,21 @@ function renderGoals() {
         container.innerHTML = `
             <div class="col-12">
                 <div class="empty-state">
-                    <h4>No financial goals yet</h4>
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <span class="empty-state-eyebrow">YOUR NEXT MILESTONE</span>
+                    <h4>Your savings journey starts here</h4>
                     <p>
-                        Start planning your savings by creating your first
-                        financial goal.
+                        Give your next plan a target. Create a goal, add savings
+                        as you go, and watch your progress grow.
                     </p>
                     <button
                         class="btn btn-primary"
                         data-bs-toggle="modal"
                         data-bs-target="#goalModal"
                         onclick="openCreateGoalModal()">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         Create Your First Goal
                     </button>
                 </div>
@@ -329,18 +442,17 @@ function renderGoals() {
 
         container.innerHTML = `
             <div class="col-12">
-                <div class="empty-state">
+                <div class="empty-state empty-state-compact">
                     <h4>No goals found</h4>
-                    <p>
-                        ${escapeHTML(
-                            messages[activeGoalFilter] || "No goals found."
-                        )}
-                    </p>
+                    <p>${escapeHTML(messages[activeGoalFilter] || "No goals found.")}</p>
                 </div>
             </div>
         `;
         return;
     }
+
+    const isSingleGoal = filteredGoals.length === 1;
+    const goalColumnClass = isSingleGoal ? "col-12" : "col-md-6";
 
     container.innerHTML = filteredGoals.map(goal => {
         const percentage = Math.min(
@@ -351,132 +463,114 @@ function renderGoals() {
         let statusBadge = "";
 
         if (goal.is_completed) {
-            statusBadge = `
-                <span class="badge bg-success">Completed</span>
-            `;
+            statusBadge = `<span class="badge bg-success">Completed</span>`;
         } else if (goal.is_overdue) {
-            statusBadge = `
-                <span class="badge bg-danger">Overdue</span>
-            `;
+            statusBadge = `<span class="badge bg-danger">Overdue</span>`;
         } else {
-            statusBadge = `
-                <span class="badge bg-primary">In Progress</span>
-            `;
+            statusBadge = `<span class="badge bg-primary">In Progress</span>`;
         }
 
+        const deadline = getGoalDeadlineInfo(goal);
         const monthlyRequirement =
             goal.monthly_savings_required !== null &&
             goal.monthly_savings_required !== undefined
                 ? `
-                    <p class="goal-meta mb-2">
-                        Monthly savings needed:
-                        <strong>
-                            ${formatCurrency(goal.monthly_savings_required)}
-                        </strong>
-                    </p>
+                    <div class="goal-monthly-hint">
+                        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                        <span>Monthly savings needed</span>
+                        <strong>${formatCurrency(goal.monthly_savings_required)}</strong>
+                    </div>
                 `
                 : "";
 
         return `
-            <div class="col-md-6 col-xl-4">
-                <div class="card goal-card">
+            <div class="${goalColumnClass} d-flex">
+                <article class="card goal-card ${isSingleGoal ? "goal-card-single" : ""} w-100">
                     <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                            <h5 class="fw-bold mb-0">
-                                ${escapeHTML(goal.name)}
-                            </h5>
-                            ${statusBadge}
+                        <div class="goal-card-main">
+                            <div class="goal-card-heading">
+                                <div class="goal-card-title">
+                                    <span class="goal-card-eyebrow">SAVINGS GOAL</span>
+                                    <h5>${escapeHTML(goal.name)}</h5>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <p class="goal-description">
+                                ${escapeHTML(goal.description || "A little progress adds up. Keep building toward this goal.")}
+                            </p>
                         </div>
 
-                        <p class="goal-description">
-                            ${escapeHTML(
-                                goal.description || "No description provided."
-                            )}
-                        </p>
+                        <div class="goal-card-progress-section">
+                            <div class="goal-savings-summary">
+                                <div class="goal-saved-amount">
+                                    <span class="goal-field-label">Saved so far</span>
+                                    <strong>${formatCurrency(goal.saved_amount)}</strong>
+                                </div>
+                                <div class="goal-target-amount">
+                                    <span class="goal-field-label">Target amount</span>
+                                    <strong>${formatCurrency(goal.target_amount)}</strong>
+                                </div>
+                            </div>
 
-                        <p class="goal-amount mb-1">
-                            ${formatCurrency(goal.saved_amount)}
-                        </p>
-
-                        <p class="goal-meta mb-3">
-                            of ${formatCurrency(goal.target_amount)} saved
-                        </p>
-
-                        <div class="d-flex justify-content-between small mb-2">
-                            <span>Progress</span>
-                            <strong>${percentage.toFixed(2)}%</strong>
-                        </div>
-
-                        <div
-                            class="progress mb-3"
-                            role="progressbar"
-                            aria-label="Goal progress"
-                            aria-valuenow="${percentage}"
-                            aria-valuemin="0"
-                            aria-valuemax="100">
-
+                            <div class="goal-progress-heading">
+                                <span>Goal progress</span>
+                                <strong>${percentage.toFixed(1)}%</strong>
+                            </div>
                             <div
-                                class="progress-bar ${goal.is_completed ? "bg-success" : ""}"
-                                style="width: ${percentage}%">
+                                class="progress goal-progress"
+                                role="progressbar"
+                                aria-label="Progress for ${escapeHTML(goal.name)}"
+                                aria-valuenow="${percentage}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+                                <div
+                                    class="progress-bar ${goal.is_completed ? "bg-success" : ""}"
+                                    style="width: ${percentage}%">
+                                </div>
                             </div>
                         </div>
 
-                        <p class="mb-2">
-                            <span class="text-muted">Remaining:</span>
-                            <strong>
-                                ${formatCurrency(goal.remaining_amount)}
-                            </strong>
-                        </p>
+                        <div class="goal-card-details-section">
+                            <div class="goal-details-grid">
+                                <div class="goal-detail-item">
+                                    <span>Still to save</span>
+                                    <strong>${formatCurrency(goal.remaining_amount)}</strong>
+                                </div>
+                                <div class="goal-detail-item goal-deadline goal-deadline-${deadline.tone}">
+                                    <span>Deadline</span>
+                                    <strong>${escapeHTML(deadline.message)}</strong>
+                                    <small>${escapeHTML(deadline.date)}</small>
+                                </div>
+                            </div>
+                            ${monthlyRequirement}
+                        </div>
 
-                        <p class="goal-meta mb-2">
-                            Target date:
-                            <strong>
-                                ${escapeHTML(
-                                    goal.target_date || "Not specified"
-                                )}
-                            </strong>
-                        </p>
-
-                        ${monthlyRequirement}
-
-                        <hr>
-
-                        <div class="goal-actions d-flex flex-wrap">
-
+                        <div class="goal-actions">
                             ${
                                 !goal.is_completed
                                     ? `
-                                        <button
-                                            class="btn btn-success btn-sm"
+                                        <button class="btn btn-success btn-sm"
                                             onclick="openContributionModal(${Number(goal.id)})">
-                                            + Add Savings
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Savings
                                         </button>
                                     `
                                     : ""
                             }
-
-                            <button
-                                class="btn btn-outline-primary btn-sm"
+                            <button class="btn btn-outline-primary btn-sm"
                                 onclick="viewContributionHistory(${Number(goal.id)})">
-                                History
+                                <i class="bi bi-clock-history" aria-hidden="true"></i> History
                             </button>
-
-                            <button
-                                class="btn btn-outline-secondary btn-sm"
+                            <button class="btn btn-outline-secondary btn-sm"
                                 onclick="editGoal(${Number(goal.id)})">
-                                Edit
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                             </button>
-
-                            <button
-                                class="btn btn-outline-danger btn-sm"
+                            <button class="btn btn-outline-danger btn-sm"
                                 onclick="deleteGoal(${Number(goal.id)})">
-                                Delete
+                                <i class="bi bi-trash3" aria-hidden="true"></i> Delete
                             </button>
-
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
         `;
     }).join("");

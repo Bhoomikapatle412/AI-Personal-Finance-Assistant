@@ -24,31 +24,59 @@
 
 <div class="financial-goals-container">
 
-    <!-- PAGE HEADER -->
+    <!-- COMPACT PAGE HEADER -->
     <section class="goals-header d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-            <span class="goals-eyebrow">PLAN YOUR FUTURE</span>
-            <h1>Financial Goals</h1>
-            <p class="mb-0">
-                Turn your financial dreams into achievable milestones.
-                Plan, save, and track your progress.
-            </p>
+        <div class="goals-intro">
+            <span class="goals-eyebrow">PLAN · SAVE · TRACK</span>
+            <p class="mb-0">Keep your savings targets and progress in one place.</p>
         </div>
-
         <button
             class="btn btn-primary"
             type="button"
             data-bs-toggle="modal"
             data-bs-target="#goalModal"
             onclick="openCreateGoalModal()">
-            + Create New Goal
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Create New Goal
         </button>
     </section>
 
     <div id="alertContainer" aria-live="polite"></div>
 
+    <!-- SAVINGS GOALS -->
+    <section class="goals-list-section mb-3">
+
+        <div class="goals-list-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+
+            <div>
+                <h2 class="goals-section-title mb-1">Your Savings Goals</h2>
+                <p class="text-muted small mb-0 goals-list-description">
+                    Keep track of every milestone on your savings journey.
+                    <span id="overdueGoalsSummary" class="overdue-goals-summary" hidden></span>
+                </p>
+            </div>
+
+            <div class="goals-filter-wrapper">
+                <label for="goalFilter" class="visually-hidden">
+                    Filter financial goals
+                </label>
+
+                <select class="form-select" id="goalFilter">
+                    <option value="all">All Goals</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="overdue">Overdue</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="row g-3" id="goalsContainer"></div>
+
+    </section>
+
     <!-- FINANCIAL OVERVIEW -->
-    <section class="goals-overview mb-5">
+    <section class="goals-overview mb-3">
         <div class="row g-3">
 
             <div class="col-6 col-xl-3">
@@ -90,39 +118,7 @@
         </div>
     </section>
 
-    <!-- SAVINGS GOALS -->
-    <section class="goals-list-section mb-5">
-
-        <div class="goals-list-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
-            <div>
-                <h2 class="goals-section-title mb-1">Your Savings Goals</h2>
-                <p class="text-muted small mb-0">
-                    Keep track of every milestone on your savings journey.
-                </p>
-            </div>
-
-            <div class="goals-filter-wrapper">
-                <label for="goalFilter" class="visually-hidden">
-                    Filter financial goals
-                </label>
-
-                <select class="form-select" id="goalFilter">
-                    <option value="all">All Goals</option>
-                    <option value="active">Active</option>
-                    <option value="completed">Completed</option>
-                    <option value="overdue">Overdue</option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="row g-3" id="goalsContainer"></div>
-
-    </section>
-
 </div>
-
 
 <!-- CREATE / EDIT GOAL MODAL -->
 <div
