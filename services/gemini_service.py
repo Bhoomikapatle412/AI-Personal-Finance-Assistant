@@ -1,4 +1,5 @@
 import json
+import math
 
 from google import genai
 from google.genai import types
@@ -189,6 +190,11 @@ User transaction:
 
             raise ValueError(
                 "Transaction amount must be a number."
+            )
+
+        if not math.isfinite(amount):
+            raise ValueError(
+                "Transaction amount must be a finite number."
             )
 
         if amount <= 0:

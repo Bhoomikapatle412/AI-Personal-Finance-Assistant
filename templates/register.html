@@ -133,6 +133,7 @@
 
 
             <form method="POST" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <!-- Full Name -->
                 <div class="auth-form-group">
@@ -165,6 +166,7 @@
                             name="full_name"
                             placeholder="Enter your full name"
                             autocomplete="name"
+                            maxlength="100"
                             required
                         >
 
@@ -206,6 +208,7 @@
                             name="email"
                             placeholder="you@example.com"
                             autocomplete="email"
+                            maxlength="120"
                             required
                         >
 
@@ -247,6 +250,8 @@
                             name="password"
                             placeholder="Create a password"
                             autocomplete="new-password"
+                            minlength="8"
+                            maxlength="128"
                             required
                         >
 

@@ -218,13 +218,27 @@
     font-size: 10px;
 }
 
+.sidebar-logout-form {
+    margin: 0;
+}
+
 .sidebar-logout {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 15px 12px 5px;
+    border: 0;
+    background: transparent;
     color: #C5D0DA !important;
+    font-family: inherit;
     font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
     transition: color 180ms ease;
 }
 

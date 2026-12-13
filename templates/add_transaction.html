@@ -27,6 +27,7 @@
             </div>
 
             <form method="POST" class="transaction-form-card transaction-form-compact">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="manual-form-card-heading">
                     <div class="manual-form-heading-icon"><i class="bi bi-receipt"></i></div>
                     <div>

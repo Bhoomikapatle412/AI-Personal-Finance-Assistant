@@ -196,6 +196,7 @@
 
 <dialog class="transaction-delete-dialog" id="deleteTransactionDialog" aria-labelledby="deleteDialogTitle">
     <form method="POST" id="confirmDeleteForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <span class="delete-dialog-icon"><i class="bi bi-trash3"></i></span>
         <h2 id="deleteDialogTitle">Delete this transaction?</h2>
         <p>This action cannot be undone. The transaction will be permanently removed from your records.</p>

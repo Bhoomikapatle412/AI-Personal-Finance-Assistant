@@ -1,0 +1,5 @@
+# Production-only dependencies. Keep Gunicorn out of the Windows dev install.
+-r requirements.txt
+
+gunicorn==27.0.1
+psycopg[binary]==3.3.10
