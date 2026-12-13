@@ -1482,3 +1482,10 @@
 .subscriptions-page .sb-bill-due-caption.status-cancelled {
     color: #66717D;
 }
+
+
+.subscriptions-page .sb-status-badge.status-ended,
+.subscriptions-page .sb-bill-due-caption.status-ended {
+    color: #66717D;
+    background: #E9ECEF;
+}
