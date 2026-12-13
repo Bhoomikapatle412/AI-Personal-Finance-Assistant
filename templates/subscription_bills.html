@@ -38,6 +38,42 @@
 
     <div id="alertArea" class="sb-alert-area" aria-live="polite"></div>
 
+    <!-- OVERVIEW -->
+    <section class="sb-overview-grid" aria-label="Subscriptions and bills overview">
+        <article class="sb-overview-card">
+            <div class="sb-overview-icon overview-icon-subscriptions">
+                <i class="bi bi-play-circle" aria-hidden="true"></i>
+            </div>
+            <div class="sb-overview-content">
+                <span class="sb-overview-label">Active subscriptions</span>
+                <strong id="overviewSubscriptionsCount">—</strong>
+                <small id="overviewSubscriptionsNote">Your active services</small>
+            </div>
+        </article>
+
+        <article class="sb-overview-card">
+            <div class="sb-overview-icon overview-icon-bills">
+                <i class="bi bi-receipt" aria-hidden="true"></i>
+            </div>
+            <div class="sb-overview-content">
+                <span class="sb-overview-label">Active bills</span>
+                <strong id="overviewBillsCount">—</strong>
+                <small id="overviewBillsNote">Your active bill schedules</small>
+            </div>
+        </article>
+
+        <article class="sb-overview-card">
+            <div class="sb-overview-icon overview-icon-attention">
+                <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            </div>
+            <div class="sb-overview-content">
+                <span class="sb-overview-label">Payments to review</span>
+                <strong id="overviewAttentionCount">—</strong>
+                <small id="overviewAttentionNote">Due soon or overdue</small>
+            </div>
+        </article>
+    </section>
+
     <!-- MAIN TWO-COLUMN LAYOUT -->
     <div class="sb-workspace">
 
