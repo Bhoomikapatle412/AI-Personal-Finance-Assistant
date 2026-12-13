@@ -1300,3 +1300,174 @@
     .subscriptions-page .sb-bill-actions .btn { flex: 1 1 0; }
     .subscriptions-page .sb-bill-footer > .dropdown { margin-left: 0; }
 }
+
+
+/* Payment reminders: clear urgency, consistent columns and aligned actions. */
+.subscriptions-page .sb-reminders-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 270px;
+    padding: 1px 2px 3px 1px;
+    overflow-y: auto;
+}
+
+.subscriptions-page .sb-reminder-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 10px;
+    background: #FBFCFB;
+    border: 1px solid var(--sb-border);
+    border-left: 3px solid #D5E7DE;
+    border-radius: 11px;
+}
+
+.subscriptions-page .sb-reminder-row.reminder-overdue {
+    background: #FFFAF9;
+    border-left-color: #C65E59;
+}
+
+.subscriptions-page .sb-reminder-row.reminder-due_today {
+    background: #FFFCF6;
+    border-left-color: #D79A3D;
+}
+
+.subscriptions-page .sb-reminder-row.reminder-due_soon {
+    border-left-color: #16866A;
+}
+
+.subscriptions-page .sb-reminder-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.subscriptions-page .sb-reminder-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    color: #35745D;
+    background: #E6F4ED;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.subscriptions-page .reminder-overdue .sb-reminder-icon {
+    color: #B54D4D;
+    background: #FCE9E8;
+}
+
+.subscriptions-page .reminder-due_today .sb-reminder-icon {
+    color: #98691F;
+    background: #FFF1D9;
+}
+
+.subscriptions-page .sb-reminder-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.subscriptions-page .sb-reminder-titleline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.subscriptions-page .sb-reminder-info strong {
+    color: var(--sb-navy);
+    font-size: 0.76rem;
+    font-weight: 740;
+    overflow-wrap: anywhere;
+}
+
+.subscriptions-page .sb-reminder-info .sb-status-badge {
+    padding: 3px 7px;
+    font-size: 0.59rem;
+}
+
+.subscriptions-page .sb-status-badge.status-due_today {
+    color: #98691F;
+    background: #FFF1D9;
+}
+
+.subscriptions-page .sb-reminder-due {
+    color: var(--sb-muted);
+    font-size: 0.65rem;
+    line-height: 1.35;
+}
+
+.subscriptions-page .sb-reminder-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    min-width: max-content;
+}
+
+.subscriptions-page .sb-reminder-right > strong {
+    color: var(--sb-navy);
+    font-size: 0.76rem;
+    font-weight: 760;
+    white-space: nowrap;
+}
+
+.subscriptions-page .sb-reminder-right .btn {
+    min-width: 49px;
+    min-height: 30px;
+    padding: 5px 9px;
+    font-size: 0.67rem;
+}
+
+.subscriptions-page .sb-reminder-empty {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 12px;
+    color: #35745D;
+    background: #F0F7F2;
+    border: 1px solid #DCEDE2;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+}
+
+.subscriptions-page .sb-reminder-empty::before {
+    content: "\\2713";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    color: #FFFFFF;
+    background: #16866A;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+@media (max-width: 560px) {
+    .subscriptions-page .sb-reminder-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .subscriptions-page .sb-reminder-right {
+        justify-content: space-between;
+        padding-left: 44px;
+    }
+
+    .subscriptions-page .sb-reminder-right .btn {
+        margin-left: auto;
+    }
+}
