@@ -402,7 +402,7 @@ def get_subscription_bill_status(bill, today=None):
         today = date.today()
 
     if bill.cancelled_at is not None:
-        return "cancelled"
+        return "cancelled" if bill.item_type == "subscription" else "ended"
 
     if bill.end_date and bill.next_due_date > bill.end_date:
         return "completed"
