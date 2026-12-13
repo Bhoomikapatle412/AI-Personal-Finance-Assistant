@@ -342,6 +342,12 @@ def update_recurring(recurring_id):
                 "payment method"
             )
 
+        if "start_date" in data:
+            updates["start_date"] = parse_date(
+                data["start_date"],
+                "start date"
+            )
+
         if "end_date" in data:
             updates["end_date"] = parse_date(
                 data["end_date"],
