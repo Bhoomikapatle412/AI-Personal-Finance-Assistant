@@ -53,6 +53,11 @@ class SubscriptionBill(db.Model):
         default=True
     )
 
+    cancelled_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
     created_at = db.Column(
         db.DateTime,
         nullable=False,
