@@ -528,49 +528,69 @@ async function loadReminders() {
 
         container.innerHTML = reminders.map(item => {
             const bill = item.bill;
-            const overdue = item.status === "overdue";
             const days = Number(item.days_until_due);
+            const overdue = item.status === "overdue";
+            const dueToday = days === 0;
+
+            const urgency = overdue
+                ? "overdue"
+                : dueToday
+                    ? "due_today"
+                    : "due_soon";
+
+            const statusLabel = overdue
+                ? "Overdue"
+                : dueToday
+                    ? "Due today"
+                    : "Due soon";
 
             const dueText = overdue
-                ? `${Math.abs(days)} day(s) overdue`
-                : days === 0
+                ? `Overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`
+                : dueToday
                     ? "Due today"
-                    : `Due in ${days} day(s)`;
+                    : days === 1
+                        ? "Due tomorrow"
+                        : `Due in ${days} days`;
+
+            const reminderIcon = overdue
+                ? "bi-exclamation-lg"
+                : dueToday
+                    ? "bi-calendar-event"
+                    : "bi-clock";
 
             return `
-                <div class="sb-reminder-row">
+                <article class="sb-reminder-row reminder-${urgency}">
+                    <div class="sb-reminder-main">
+                        <div class="sb-reminder-icon" aria-hidden="true">
+                            <i class="bi ${reminderIcon}"></i>
+                        </div>
 
-                    <div class="sb-reminder-info">
-                        <strong>${escapeHTML(bill.name)}</strong>
-                        <span>
-                            ${escapeHTML(dueText)}
-                            · ${formatDate(bill.next_due_date)}
-                        </span>
+                        <div class="sb-reminder-info">
+                            <div class="sb-reminder-titleline">
+                                <strong>${escapeHTML(bill.name)}</strong>
+                                <span class="sb-status-badge status-${urgency}">
+                                    ${statusLabel}
+                                </span>
+                            </div>
+
+                            <span class="sb-reminder-due">
+                                ${escapeHTML(dueText)} · ${formatDate(bill.next_due_date)}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="sb-reminder-right">
-
-                        <strong>
-                            ${formatCurrency(bill.expected_amount)}
-                        </strong>
-
-                        <span class="sb-status-badge status-${
-                            overdue ? "overdue" : "due_soon"
-                        }">
-                            ${overdue ? "Overdue" : "Due soon"}
-                        </span>
-
+                        <strong>${formatCurrency(bill.expected_amount)}</strong>
                         <button
                             type="button"
                             class="btn sb-btn-primary"
                             onclick="openPaymentModal(${Number(bill.id)})"
+                            aria-label="Record payment for ${escapeHTML(bill.name)}"
                         >
                             Pay
                         </button>
-
                     </div>
-
-                </div>
+                </article>
             `;
         }).join("");
 
