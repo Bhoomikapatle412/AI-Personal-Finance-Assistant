@@ -30,16 +30,19 @@
     <section class="analytics-header">
         <div>
             <span class="analytics-eyebrow">MONEY JOURNAL / ANALYTICS</span>
-            <h1>Financial Overview</h1>
-            <p>Understand your money. Make better financial decisions.</p>
+            <h1>Financial Reports</h1>
+            <p>Your financial activity, clearly summarized.</p>
         </div>
 
         <div class="analytics-period">
-            <span>REPORTING PERIOD</span>
-            <strong>
-                {{ start_date.strftime("%d %b %Y") }}
-                – {{ end_date.strftime("%d %b %Y") }}
-            </strong>
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <div>
+                <span>REPORTING PERIOD</span>
+                <strong>
+                    {{ start_date.strftime("%d %b %Y") }}
+                    – {{ end_date.strftime("%d %b %Y") }}
+                </strong>
+            </div>
         </div>
     </section>
 
@@ -97,8 +100,8 @@
                 ) }}"
                 class="analytics-export-btn"
             >
-                <i class="bi bi-file-earmark-spreadsheet"></i>
-                CSV
+                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
+                Download CSV
             </a>
 
             <a
@@ -109,8 +112,8 @@
                 ) }}"
                 class="analytics-export-btn export-pdf"
             >
-                <i class="bi bi-file-earmark-pdf"></i>
-                PDF
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                Download PDF
             </a>
         </div>
 
@@ -155,15 +158,6 @@
 
         <div class="snapshot-secondary">
 
-            <div class="snapshot-metric income-metric">
-                <div class="metric-heading">
-                    <span class="metric-dot"></span>
-                    Total income
-                </div>
-                <strong>₹{{ "{:,.2f}".format(summary.income) }}</strong>
-                <span>Money received</span>
-            </div>
-
             <div class="snapshot-metric expense-metric">
                 <div class="metric-heading">
                     <span class="metric-dot"></span>
@@ -191,6 +185,15 @@
                 <span>Total investments</span>
             </div>
 
+            <div class="snapshot-metric transaction-metric">
+                <div class="metric-heading">
+                    <span class="metric-dot"></span>
+                    Transactions
+                </div>
+                <strong>{{ summary.transaction_count }}</strong>
+                <span>Records analyzed</span>
+            </div>
+
         </div>
 
     </section>
@@ -203,11 +206,6 @@
         <div class="additional-metric">
             <span>Refunds received</span>
             <strong>₹{{ "{:,.2f}".format(summary.refunds) }}</strong>
-        </div>
-
-        <div class="additional-metric">
-            <span>Net expenses</span>
-            <strong>₹{{ "{:,.2f}".format(summary.net_expenses) }}</strong>
         </div>
 
         <div class="additional-metric">
@@ -231,7 +229,7 @@
             <div>
                 <span class="analytics-eyebrow">YOUR FINANCIAL ACTIVITY</span>
                 <h2>Spending analytics</h2>
-                <p>Explore how your money moves during this period.</p>
+                <p>Trends, categories and payment methods for this period.</p>
             </div>
         </div>
 
@@ -320,11 +318,13 @@
         <div class="section-heading">
             <div>
                 <span class="analytics-eyebrow">TRANSACTION BREAKDOWN</span>
-                <h2>Where your money goes</h2>
-                <p>A detailed breakdown of your expenses and refunds.</p>
+                <h2>Expense breakdown</h2>
+                <p>Detailed totals by category and payment method.</p>
             </div>
         </div>
 
+
+        <div class="analytics-details-grid">
 
         <!-- CATEGORY TABLE -->
 
@@ -422,6 +422,8 @@
                     No payment method data available.
                 </div>
             {% endif %}
+
+        </div>
 
         </div>
 

@@ -840,3 +840,487 @@
         flex-direction: column;
     }
 }
+
+
+/* =====================================================
+   COMPACT FINANCIAL REPORTS WORKSPACE
+   ===================================================== */
+
+.reports-page-container {
+    max-width: 1540px;
+    padding: 21px 30px 28px;
+}
+
+.analytics-header {
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.analytics-eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.62rem;
+    letter-spacing: 1.15px;
+}
+
+.analytics-header h1 {
+    margin: 0 0 3px;
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    letter-spacing: -0.65px;
+}
+
+.analytics-header p,
+.section-heading p {
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.analytics-period {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+.analytics-period > i {
+    color: var(--mj-emerald);
+    font-size: 1rem;
+}
+
+.analytics-period span {
+    font-size: 0.58rem;
+    letter-spacing: 0.7px;
+}
+
+.analytics-period strong {
+    font-size: 0.75rem;
+}
+
+.analytics-toolbar {
+    align-items: flex-end;
+    gap: 10px;
+    padding: 11px 13px;
+    margin-bottom: 13px;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.analytics-filter-form {
+    align-items: flex-end;
+    gap: 9px;
+}
+
+.filter-field {
+    gap: 4px;
+}
+
+.filter-field label {
+    font-size: 0.66rem;
+}
+
+.filter-field input,
+.filter-field select {
+    min-width: 130px;
+    min-height: 35px;
+    padding: 6px 9px;
+    font-size: 0.75rem;
+}
+
+.analytics-apply-btn,
+.analytics-export-btn {
+    min-height: 35px;
+    padding: 0 11px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.analytics-export-actions {
+    gap: 7px;
+}
+
+/* One compact snapshot: keep all unique financial metrics without repeats. */
+.financial-snapshot {
+    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.6fr);
+    gap: 11px;
+    margin-bottom: 11px;
+}
+
+.snapshot-primary {
+    min-height: 182px;
+    padding: 17px 19px;
+    border-radius: 13px;
+    box-shadow: 0 5px 16px rgba(16, 28, 44, 0.10);
+}
+
+.snapshot-topline {
+    gap: 7px;
+}
+
+.snapshot-topline > span:first-child {
+    font-size: 0.63rem;
+}
+
+.snapshot-indicator {
+    padding: 4px 7px;
+    font-size: 0.59rem;
+}
+
+.snapshot-main-value {
+    margin-top: 11px;
+    font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+    letter-spacing: -0.8px;
+}
+
+.snapshot-primary > p {
+    margin: 3px 0 12px;
+    font-size: 0.7rem;
+}
+
+.snapshot-bottom {
+    gap: 22px;
+    padding-top: 10px;
+}
+
+.snapshot-bottom div {
+    gap: 2px;
+}
+
+.snapshot-bottom span {
+    font-size: 0.64rem;
+}
+
+.snapshot-bottom strong {
+    font-size: 0.8rem;
+}
+
+.snapshot-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.snapshot-metric {
+    min-height: 84px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    box-shadow: none;
+}
+
+.snapshot-metric:hover {
+    transform: none;
+    box-shadow: var(--mj-shadow);
+}
+
+.metric-heading {
+    gap: 6px;
+    font-size: 0.67rem;
+}
+
+.metric-dot {
+    width: 7px;
+    height: 7px;
+}
+
+.snapshot-metric > strong {
+    margin: 6px 0 1px;
+    font-size: clamp(0.98rem, 1.45vw, 1.25rem);
+}
+
+.snapshot-metric > span:last-child {
+    font-size: 0.62rem;
+}
+
+/* The secondary strip contains only distinct metrics. */
+.additional-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 9px 13px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+}
+
+.additional-metric {
+    gap: 3px;
+    padding: 2px 13px;
+}
+
+.additional-metric span {
+    font-size: 0.65rem;
+}
+
+.additional-metric strong {
+    font-size: 0.86rem;
+}
+
+/* Analytics uses tighter sections and short, aligned chart panels. */
+.analytics-section {
+    margin-bottom: 18px;
+}
+
+.section-heading {
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.section-heading h2 {
+    margin-bottom: 3px;
+    font-size: 1.12rem;
+    letter-spacing: -0.25px;
+}
+
+.analytics-panel {
+    padding: 15px 16px;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.analytics-panel:hover {
+    box-shadow: var(--mj-shadow);
+}
+
+.panel-heading {
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.panel-heading h3 {
+    margin-bottom: 2px;
+    font-size: 0.84rem;
+}
+
+.panel-heading p {
+    font-size: 0.66rem;
+    line-height: 1.3;
+}
+
+.panel-tag {
+    padding: 4px 8px;
+    font-size: 0.62rem;
+}
+
+.trend-panel {
+    margin-bottom: 10px;
+}
+
+.trend-chart-container {
+    height: 215px;
+}
+
+.analytics-chart-grid {
+    gap: 10px;
+}
+
+.doughnut-chart-container {
+    height: 205px;
+}
+
+.chart-container canvas {
+    max-width: 100%;
+}
+
+/* Detailed tables share a row instead of stacking into separate page sections. */
+.analytics-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+}
+
+.analytics-details-grid .details-panel {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.analytics-table thead th {
+    padding: 8px 9px;
+    font-size: 0.61rem;
+}
+
+.analytics-table tbody td {
+    padding: 8px 9px;
+    font-size: 0.7rem;
+}
+
+.analytics-details-grid .table-responsive {
+    overflow-x: auto;
+}
+
+.analytics-details-grid .analytics-table {
+    min-width: 380px;
+}
+
+/* Budget panel stays visible but is less dominant. */
+.budget-table thead th {
+    padding: 8px 9px;
+}
+
+.budget-table tbody td {
+    padding: 8px 9px;
+    font-size: 0.7rem;
+}
+
+.budget-usage-cell {
+    min-width: 120px;
+}
+
+.budget-usage-label {
+    margin-bottom: 5px;
+    font-size: 0.65rem;
+}
+
+.analytics-progress {
+    height: 5px;
+}
+
+.analytics-empty-state {
+    min-height: 85px;
+    padding: 14px;
+    font-size: 0.75rem;
+}
+
+.analytics-footer {
+    margin-top: 15px;
+    padding-top: 10px;
+    font-size: 0.7rem;
+}
+
+@media (max-width: 1100px) {
+    .reports-page-container {
+        padding: 19px 20px 25px;
+    }
+
+    .financial-snapshot {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .analytics-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .analytics-filter-form {
+        flex-wrap: wrap;
+    }
+
+    .analytics-export-actions {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 860px) {
+    .financial-snapshot {
+        grid-template-columns: 1fr;
+    }
+
+    .snapshot-primary {
+        min-height: 160px;
+    }
+
+    .analytics-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .reports-page-container {
+        padding: 16px 16px 23px;
+    }
+
+    .analytics-header {
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 11px;
+    }
+
+    .analytics-period {
+        max-width: 225px;
+    }
+
+    .analytics-filter-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .filter-field input,
+    .filter-field select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .analytics-apply-btn {
+        width: 100%;
+    }
+
+    .analytics-chart-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trend-chart-container {
+        height: 190px;
+    }
+
+    .doughnut-chart-container {
+        height: 175px;
+    }
+
+    .analytics-panel {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 560px) {
+    .analytics-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .analytics-period {
+        max-width: none;
+        width: auto;
+    }
+
+    .snapshot-secondary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .additional-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 8px 5px;
+    }
+
+    .additional-metric {
+        padding: 2px 7px;
+    }
+
+    .additional-metric strong {
+        font-size: 0.76rem;
+    }
+
+    .analytics-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .trend-chart-container {
+        height: 190px;
+    }
+
+    .doughnut-chart-container {
+        height: 210px;
+    }
+
+    .analytics-export-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-export-btn {
+        width: 100%;
+    }
+
+    .analytics-details-grid .analytics-table {
+        min-width: 390px;
+    }
+}
+
