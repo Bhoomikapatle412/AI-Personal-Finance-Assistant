@@ -39,6 +39,7 @@
                     <div class="ai-review-detail"><span>Entry source</span><strong>AI-assisted</strong></div>
                 </div>
                 <form method="POST" action="{{ url_for('transaction.ai_confirm_transaction') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="description" value="{{ result.description }}">
                     <input type="hidden" name="amount" value="{{ result.amount }}">
                     <input type="hidden" name="category" value="{{ result.category }}">

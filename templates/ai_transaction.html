@@ -27,6 +27,7 @@
             </div>
 
             <form method="POST" action="{{ url_for('transaction.ai_add_transaction') }}" class="ai-entry-card ai-entry-form-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="ai-compose-heading">
                     <span class="ai-compose-icon"><i class="bi bi-stars"></i></span>
                     <div>

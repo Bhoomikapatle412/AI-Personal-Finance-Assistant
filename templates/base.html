@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{% block title %}Money Journal | Your Money, Better Understood{% endblock %}</title>
 
@@ -36,6 +37,46 @@
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
+
+    <script>
+        (() => {
+            const tokenElement = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = tokenElement ? tokenElement.content : "";
+            const originalFetch = window.fetch.bind(window);
+            const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
+
+            window.fetch = function (resource, options = {}) {
+                const init = options || {};
+                const requestObject =
+                    typeof Request !== "undefined" && resource instanceof Request
+                        ? resource
+                        : null;
+                const method = String(
+                    init.method || (requestObject ? requestObject.method : "GET")
+                ).toUpperCase();
+
+                if (safeMethods.has(method) || !csrfToken) {
+                    return originalFetch(resource, init);
+                }
+
+                const headers = new Headers(
+                    requestObject ? requestObject.headers : undefined
+                );
+                new Headers(init.headers || {}).forEach((value, key) => {
+                    headers.set(key, value);
+                });
+
+                if (!headers.has("X-CSRFToken")) {
+                    headers.set("X-CSRFToken", csrfToken);
+                }
+
+                return originalFetch(resource, {
+                    ...init,
+                    headers
+                });
+            };
+        })();
+    </script>
 
     {% block navbar %}
 
@@ -113,9 +154,12 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('auth.logout') }}">
-                                    Logout
-                                </a>
+                                <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="nav-link border-0 bg-transparent">
+                                        Logout
+                                    </button>
+                                </form>
                             </li>
 
                         </ul>
