@@ -160,6 +160,84 @@
 
 
 /* =========================================================
+   OVERVIEW CARDS
+   ========================================================= */
+
+.sb-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.sb-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 104px;
+    padding: 17px 19px;
+    background: #FFFFFF;
+    border: 1px solid var(--sb-border);
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(16, 28, 44, 0.035);
+}
+
+.sb-overview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    border-radius: 12px;
+    font-size: 1.12rem;
+}
+
+.overview-icon-subscriptions {
+    color: #16866A;
+    background: #E7F4EE;
+}
+
+.overview-icon-bills {
+    color: #405E7A;
+    background: #EDF2F7;
+}
+
+.overview-icon-attention {
+    color: #A66D22;
+    background: #FFF3DF;
+}
+
+.sb-overview-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sb-overview-label {
+    color: var(--sb-muted);
+    font-size: 0.72rem;
+    font-weight: 680;
+}
+
+.sb-overview-content strong {
+    color: var(--sb-navy);
+    font-size: 1.48rem;
+    font-weight: 790;
+    line-height: 1.25;
+    margin-top: 2px;
+}
+
+.sb-overview-content small {
+    color: var(--sb-muted);
+    font-size: 0.66rem;
+    line-height: 1.35;
+    margin-top: 2px;
+}
+
+
+/* =========================================================
    MAIN WORKSPACE
    ========================================================= */
 
