@@ -377,6 +377,36 @@ class TestRecurringTransactionService(unittest.TestCase):
         self.assertEqual(updated.frequency, "weekly")
         self.assertEqual(updated.merchant, "Updated Merchant")
 
+    def test_update_start_date_resets_next_due_date_before_first_generation(self):
+        schedule = self.create_schedule(
+            start_date=date(2026, 1, 1),
+        )
+        new_start_date = date(2026, 2, 15)
+
+        updated = update_recurring_transaction(
+            self.user_id,
+            schedule.id,
+            start_date=new_start_date,
+        )
+
+        self.assertEqual(updated.start_date, new_start_date)
+        self.assertEqual(updated.next_due_date, new_start_date)
+
+    def test_update_rejects_start_date_after_transaction_generated(self):
+        schedule = self.create_schedule()
+        schedule.last_generated_date = self.start_date
+        db.session.commit()
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Start date cannot be changed after a transaction has been generated",
+        ):
+            update_recurring_transaction(
+                self.user_id,
+                schedule.id,
+                start_date=date(2026, 2, 1),
+            )
+
     def test_update_rejects_invalid_amount(self):
         schedule = self.create_schedule()
 
