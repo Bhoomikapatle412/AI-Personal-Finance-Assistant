@@ -564,3 +564,278 @@ body.budget-modal-open {
         padding: 0 10px;
     }
 }
+
+
+/* =========================================================
+   BUDGETS — MONEY JOURNAL PALETTE REFINEMENT
+   ========================================================= */
+.budget-page { max-width:1240px; padding-top:34px; }
+.budget-page-header { align-items:center; margin-bottom:28px; }
+.budget-eyebrow { display:inline-block; margin-bottom:8px; color:#16866A; font-size:10px; font-weight:800; letter-spacing:.14em; }
+.budget-page-header h1 { margin:0 0 7px; color:#142234; font-size:clamp(27px,3vw,34px); letter-spacing:-.035em; }
+.budget-page-header p { color:#788493; font-size:13px; }
+.budget-period select { min-height:43px; border:1px solid #E1E7E3; border-radius:12px; background:#FFF; color:#263747; box-shadow:0 3px 12px rgba(20,34,52,.035); transition:border-color 180ms ease,box-shadow 180ms ease; }
+.budget-period select:hover { border-color:#A8CDBE; }
+.budget-period select:focus,.budget-form-control:focus { border-color:#16866A; box-shadow:0 0 0 3px rgba(22,134,106,.12); }
+.budget-layout { grid-template-columns:minmax(270px,.78fr) minmax(0,1.75fr); gap:20px; }
+.budget-panel { position:relative; overflow:hidden; border:1px solid #E5E9E3; border-radius:18px; background:#FFF; box-shadow:0 8px 26px rgba(20,34,52,.045); }
+.budget-form-panel { background:linear-gradient(155deg,#FFF 0%,#F8FBF8 100%); }
+.budget-form-panel::before { position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,#16866A,#79B99E); content:""; }
+.budget-panel-heading h2 { color:#142234; font-size:18px; letter-spacing:-.02em; }
+.budget-panel-heading p { color:#7B8793; font-size:12px; line-height:1.6; }
+.budget-form-group label { color:#344456; font-size:11px; font-weight:700; }
+.budget-form-control { min-height:46px; border:1px solid #E3E9E5; border-radius:11px; background:#FBFCFA; color:#142234; font-size:13px; }
+.budget-form-control::placeholder { color:#9AA4AD; }
+.budget-submit-btn { min-height:46px; border:1px solid #142234; border-radius:11px; background:#142234; box-shadow:0 5px 12px rgba(20,34,52,.12); font-size:12px; letter-spacing:.01em; }
+.budget-submit-btn:hover { border-color:#16866A; background:#16866A; box-shadow:0 6px 16px rgba(22,134,106,.18); transform:translateY(-1px); }
+.budget-summary-card { border-color:#E5EBE6; border-radius:13px; background:#F4F7F3; }
+.budget-summary-card:nth-child(2) { background:#F0F4F7; }
+.budget-summary-card:nth-child(3) { background:#EAF4EE; }
+.budget-summary-card span { color:#6F7D78; font-size:10px; letter-spacing:.01em; }
+.budget-summary-card strong { color:#142234; font-size:clamp(16px,1.7vw,21px); }
+.budget-summary-card:nth-child(3) strong { color:#176B52; }
+.budget-list-heading h3 { color:#142234; font-size:15px; }
+.budget-list-heading span { color:#7B8793; }
+.budget-card { border-color:#E5EAE6; border-radius:14px; background:linear-gradient(145deg,#FFF,#FBFCFA); box-shadow:0 3px 12px rgba(20,34,52,.025); }
+.budget-card:hover { border-color:#C8DED3; box-shadow:0 9px 22px rgba(20,34,52,.07); transform:translateY(-2px); }
+.budget-card-heading h4,.budget-amount strong { color:#142234; }
+.budget-progress-track { background:#E9EEEA; }
+.status-within { background:#E5F3ED; color:#176B52; }
+.status-warning { background:#FFF4E4; color:#986319; }
+.status-exceeded { background:#FCEDEC; color:#B84F4B; }
+.budget-card-actions { border-top-color:#E9EEEA; }
+.budget-edit-btn { border-color:#DCE7E0; border-radius:8px; background:#F5F8F5; color:#176B52; }
+.budget-edit-btn:hover { background:#E5F3ED; }
+.budget-delete-btn { border-radius:8px; }
+.budget-empty-state { display:flex; min-height:210px; flex-direction:column; align-items:center; justify-content:center; padding:28px 18px; text-align:center; }
+.budget-empty-icon { display:grid; width:54px; height:54px; margin-bottom:15px; place-items:center; border:1px solid #D8EAE0; border-radius:17px; background:#EAF4EE; color:#16866A; font-size:23px; }
+.budget-empty-state h3 { margin:0 0 7px; color:#142234; font-size:16px; font-weight:700; }
+.budget-empty-state p { max-width:300px; margin:0; color:#7B8793; font-size:12px; line-height:1.65; }
+.budget-modal-content { border-color:#E2E9E4; border-radius:18px; }
+@media (max-width:900px) { .budget-layout { grid-template-columns:1fr; } }
+@media (max-width:600px) { .budget-page { padding:24px 15px 40px; } .budget-page-header { align-items:stretch; } .budget-period { gap:8px; } .budget-panel { border-radius:15px; } }
+
+
+/* =========================================================
+   BUDGETS — PANEL ALIGNMENT & TOP-OF-SCREEN TOASTS
+   ========================================================= */
+
+.budget-layout {
+    align-items: stretch;
+}
+
+.budget-layout > .budget-panel {
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Floating notifications */
+.budget-toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 1200;
+    width: min(390px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.budget-toast:empty {
+    display: none;
+}
+
+.budget-toast.is-visible {
+    pointer-events: auto;
+    animation: budget-toast-enter 220ms ease-out both;
+}
+
+.budget-toast-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 15px;
+    border: 1px solid #D8EAE0;
+    border-left: 4px solid #16866A;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 34px rgba(20, 34, 52, 0.17);
+    color: #176B52;
+}
+
+.budget-toast-error {
+    border-color: #F0D7D4;
+    border-left-color: #C85E59;
+    color: #A94440;
+}
+
+.budget-toast-icon {
+    display: grid;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: #E5F3ED;
+    color: #16866A;
+    font-size: 15px;
+}
+
+.budget-toast-error .budget-toast-icon {
+    background: #FCEDEC;
+    color: #B84F4B;
+}
+
+.budget-toast-message {
+    flex: 1;
+    min-width: 0;
+    color: #263747;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.budget-toast-close {
+    display: grid;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #82908D;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.budget-toast-close:hover {
+    background: #F1F5F2;
+    color: #142234;
+}
+
+@keyframes budget-toast-enter {
+    from {
+        opacity: 0;
+        translate: 0 -10px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .budget-toast {
+        top: 12px;
+        left: 50%;
+        right: auto;
+        width: calc(100vw - 24px);
+        transform: translateX(-50%);
+    }
+
+    .budget-layout > .budget-panel {
+        height: auto;
+    }
+}
+
+
+/* =========================================================
+   BUDGETS — EDIT BUDGET MODAL
+   ========================================================= */
+
+.budget-edit-modal-content {
+    max-width: 440px;
+    padding: 30px;
+    text-align: left;
+}
+
+.budget-edit-modal-icon {
+    margin: 0 0 17px;
+    background: #E5F3ED;
+    color: #16866A;
+}
+
+.budget-edit-modal-content h3 {
+    color: #142234;
+    font-size: 21px;
+}
+
+.budget-edit-modal-content > p {
+    margin: 0 0 22px;
+    max-width: none;
+    color: #7B8793;
+    font-size: 12px;
+}
+
+.budget-edit-category {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid #E1EAE3;
+    border-radius: 11px;
+    background: #F5F8F5;
+}
+
+.budget-edit-category span {
+    color: #788780;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.budget-edit-category strong {
+    color: #176B52;
+    font-size: 14px;
+}
+
+.budget-edit-field {
+    margin-bottom: 23px;
+}
+
+.budget-edit-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344456;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.budget-edit-field .budget-form-control {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#cancelEditBudget {
+    border: 1px solid #DDE6E0;
+    background: #F5F8F5;
+    color: #405148;
+}
+
+#cancelEditBudget:hover {
+    background: #EAF1EC;
+}
+
+#saveEditBudget {
+    border: 1px solid #142234;
+    background: #142234;
+    color: #FFFFFF;
+}
+
+#saveEditBudget:hover {
+    border-color: #16866A;
+    background: #16866A;
+}
+
+#saveEditBudget:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .budget-edit-modal-content {
+        padding: 25px 20px;
+    }
+}

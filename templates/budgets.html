@@ -23,6 +23,7 @@
     <div class="dashboard-main">
         {% set page_heading = "Budgets" %}
         {% include "partials/app_page_topbar.html" %}
+        <div id="budgetToast" class="budget-toast" aria-live="polite" aria-atomic="true"></div>
         <div class="dashboard-content app-page-content">
 
 <main class="budget-page">
@@ -30,8 +31,9 @@
     <!-- Page Header -->
     <header class="budget-page-header">
         <div>
-            <h1>Budget Management</h1>
-            <p>Plan your spending and stay in control of your money.</p>
+            <span class="budget-eyebrow">YOUR MONTHLY PLAN</span>
+            <h1>Plan Your Spending</h1>
+            <p>Set your limits, track expenses, and stay in control.</p>
         </div>
 
         <div class="budget-period">
@@ -86,7 +88,6 @@
                     Save Budget
                 </button>
 
-                <div id="message" aria-live="polite"></div>
 
             </form>
 
@@ -153,6 +154,66 @@
                 </button>
 
             </div>
+        </div>
+    </div>
+
+
+    <!-- Edit Budget Modal -->
+    <div
+        id="editBudgetModal"
+        class="budget-modal"
+        aria-hidden="true"
+    >
+        <div
+            class="budget-modal-backdrop"
+            data-close-edit-modal
+        ></div>
+
+        <div
+            class="budget-modal-content budget-edit-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editBudgetTitle"
+            aria-describedby="editBudgetDescription"
+        >
+            <div class="budget-modal-icon budget-edit-modal-icon">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </div>
+
+            <h3 id="editBudgetTitle">Edit Monthly Budget</h3>
+            <p id="editBudgetDescription">
+                Update the spending limit for this category.
+            </p>
+
+            <form id="editBudgetForm">
+                <div class="budget-edit-category">
+                    <span>Category</span>
+                    <strong id="editBudgetCategory"></strong>
+                </div>
+
+                <div class="budget-edit-field">
+                    <label for="editBudgetAmount">Budget Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="editBudgetAmount"
+                        class="budget-form-control"
+                        min="0.01"
+                        max="99999999.99"
+                        step="0.01"
+                        placeholder="Enter budget amount"
+                        required
+                    >
+                </div>
+
+                <div class="budget-modal-actions">
+                    <button type="button" id="cancelEditBudget">
+                        Cancel
+                    </button>
+                    <button type="submit" id="saveEditBudget">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 

@@ -5,11 +5,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const yearSelect = document.getElementById("year");
     const budgetForm = document.getElementById("budgetForm");
     const budgetList = document.getElementById("budgetList");
-    const message = document.getElementById("message");
+    const budgetToast = document.getElementById("budgetToast");
 
     const deleteModal = document.getElementById("deleteBudgetModal");
     const cancelDeleteButton = document.getElementById("cancelDeleteBudget");
     const confirmDeleteButton = document.getElementById("confirmDeleteBudget");
+
+    const editModal = document.getElementById("editBudgetModal");
+    const editBudgetForm = document.getElementById("editBudgetForm");
+    const editBudgetCategory = document.getElementById("editBudgetCategory");
+    const editBudgetAmount = document.getElementById("editBudgetAmount");
+    const cancelEditButton = document.getElementById("cancelEditBudget");
+    const saveEditButton = document.getElementById("saveEditBudget");
 
     if (!budgetForm) return;
 
@@ -23,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let budgets = [];
     let selectedBudgetId = null;
+    let selectedEditBudgetId = null;
     let previousFocusedElement = null;
 
     const currency = value =>
@@ -41,17 +49,57 @@ document.addEventListener("DOMContentLoaded", () => {
             "'": "&#39;"
         })[char]);
 
+    let toastTimer = null;
+
     function showMessage(text, type = "success") {
-        message.innerHTML = `
-            <div class="budget-alert budget-alert-${type}" role="alert">
-                ${escapeHTML(text)}
+        if (!budgetToast) return;
+
+        const isError = type === "error";
+        const icon = isError ? "exclamation-circle-fill" : "check-circle-fill";
+
+        budgetToast.innerHTML = `
+            <div class="budget-toast-card ${isError ? "budget-toast-error" : ""}" role="${isError ? "alert" : "status"}">
+                <span class="budget-toast-icon" aria-hidden="true">
+                    <i class="bi bi-${icon}"></i>
+                </span>
+                <span class="budget-toast-message">${escapeHTML(text)}</span>
+                <button
+                    type="button"
+                    class="budget-toast-close"
+                    data-dismiss-budget-toast
+                    aria-label="Dismiss notification"
+                >
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
         `;
+
+        budgetToast.classList.add("is-visible");
+
+        if (toastTimer) {
+            window.clearTimeout(toastTimer);
+        }
+
+        toastTimer = window.setTimeout(clearMessage, 4200);
     }
 
     function clearMessage() {
-        message.innerHTML = "";
+        if (toastTimer) {
+            window.clearTimeout(toastTimer);
+            toastTimer = null;
+        }
+
+        if (budgetToast) {
+            budgetToast.classList.remove("is-visible");
+            budgetToast.innerHTML = "";
+        }
     }
+
+    budgetToast?.addEventListener("click", event => {
+        if (event.target.closest("[data-dismiss-budget-toast]")) {
+            clearMessage();
+        }
+    });
 
     function initializeDates() {
         monthNames.forEach((name, index) => {
@@ -134,9 +182,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderBudgets() {
         if (!budgets.length) {
             budgetList.innerHTML = `
-                <div class="budget-empty">
-                    <h3>No budgets yet</h3>
-                    <p>Set category-wise spending limits to manage your money better.</p>
+                <div class="budget-empty-state">
+                    <div class="budget-empty-icon" aria-hidden="true">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <h3>No budgets set for ${escapeHTML(monthNames[Number(monthSelect.value) - 1])}</h3>
+                    <p>Create your first category budget to keep your monthly spending on track.</p>
                 </div>
             `;
             return;
@@ -243,6 +294,37 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    // Open the dedicated edit modal.
+    function openEditModal(budget) {
+        selectedEditBudgetId = budget.id;
+        previousFocusedElement = document.activeElement;
+
+        editBudgetCategory.textContent = budget.category;
+        editBudgetAmount.value = budget.amount;
+        saveEditButton.disabled = false;
+        saveEditButton.textContent = "Save Changes";
+
+        editModal.classList.add("is-open");
+        editModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("budget-modal-open");
+
+        window.setTimeout(() => editBudgetAmount.focus(), 50);
+    }
+
+    // Close the edit modal and restore focus to the Edit button.
+    function closeEditModal() {
+        editModal.classList.remove("is-open");
+        editModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("budget-modal-open");
+
+        selectedEditBudgetId = null;
+
+        if (previousFocusedElement) {
+            previousFocusedElement.focus();
+            previousFocusedElement = null;
+        }
+    }
+
     // Open custom delete modal
     function openDeleteModal(budgetId) {
         selectedBudgetId = budgetId;
@@ -321,22 +403,70 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!budget) return;
 
-            categorySelect.value = budget.category_id;
-            document.getElementById("amount").value = budget.amount;
-
-            budgetForm.querySelector('button[type="submit"]').textContent =
-                "Update Budget";
-
-            budgetForm.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
-
             clearMessage();
+            openEditModal(budget);
         }
 
         if (deleteButton) {
             openDeleteModal(Number(deleteButton.dataset.delete));
+        }
+    });
+
+    // Edit modal actions.
+    cancelEditButton.addEventListener("click", closeEditModal);
+
+    editModal.addEventListener("click", event => {
+        if (event.target.closest("[data-close-edit-modal]")) {
+            closeEditModal();
+        }
+    });
+
+    editBudgetForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!selectedEditBudgetId) return;
+
+        const selectedBudget = budgets.find(
+            item => item.id === selectedEditBudgetId
+        );
+
+        if (!selectedBudget) {
+            showMessage("The selected budget could not be found.", "error");
+            closeEditModal();
+            return;
+        }
+
+        const amount = editBudgetAmount.value;
+
+        if (!editBudgetForm.reportValidity()) return;
+
+        saveEditButton.disabled = true;
+        saveEditButton.textContent = "Saving...";
+
+        try {
+            const result = await fetchJSON("/budgets/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    category_id: selectedBudget.category_id,
+                    amount,
+                    month: monthSelect.value,
+                    year: yearSelect.value
+                })
+            });
+
+            closeEditModal();
+            await loadBudgets();
+            showMessage(result.message || "Budget updated successfully.");
+
+        } catch (error) {
+            showMessage(error.message, "error");
+
+        } finally {
+            saveEditButton.disabled = false;
+            saveEditButton.textContent = "Save Changes";
         }
     });
 
@@ -350,12 +480,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Escape key
+    // Escape key closes whichever budget modal is open.
     document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            deleteModal.classList.contains("is-open")
-        ) {
+        if (event.key !== "Escape") return;
+
+        if (editModal.classList.contains("is-open")) {
+            closeEditModal();
+        } else if (deleteModal.classList.contains("is-open")) {
             closeDeleteModal();
         }
     });
@@ -390,6 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function resetForm() {
         budgetForm.reset();
+        categorySelect.disabled = false;
         categorySelect.value = "";
 
         budgetForm.querySelector('button[type="submit"]').textContent =
