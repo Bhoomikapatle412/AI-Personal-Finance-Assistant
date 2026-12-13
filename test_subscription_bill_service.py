@@ -392,7 +392,7 @@ class TestSubscriptionBillService(unittest.TestCase):
         self.assertFalse(bill.is_active)
 
     def test_cancellation_is_scoped_to_the_owning_user(self):
-        cancelled = cancel_subscription_bill(self.other_user_id, self.bill.id)
+        cancelled = cancel_subscription_bill(self.other_user.id, self.bill.id)
         self.assertIsNone(cancelled)
         self.assertTrue(self.bill.is_active)
         self.assertIsNone(self.bill.cancelled_at)
