@@ -17,6 +17,7 @@ from extensions import db
 from models import Category, Ledger
 from models.enums import EntryType, PaymentMethod
 
+from config import Config
 from services.transaction_service import create_transaction
 from services.gemini_service import GeminiService
 
@@ -343,6 +344,17 @@ def ai_add_transaction():
         )
     except ValueError as exc:
         flash(str(exc), "error")
+        return render_template(
+            "ai_transaction.html",
+            payment_methods=PaymentMethod
+        )
+
+    if not Config.GEMINI_API_KEY:
+        flash(
+            "AI Entry is not configured yet. Add GEMINI_API_KEY in the "
+            "hosting service's Variables to enable AI transaction understanding.",
+            "error"
+        )
         return render_template(
             "ai_transaction.html",
             payment_methods=PaymentMethod
