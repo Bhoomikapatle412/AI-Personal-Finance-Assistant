@@ -678,7 +678,8 @@ def delete_subscription_bill(user_id, bill_id):
 
     if bill.payments:
         raise ValueError(
-            "This item has payment history. Pause it instead of deleting it."
+            "This item has payment history and cannot be deleted. "
+            "Cancel it to stop future reminders while preserving its history."
         )
 
     try:
