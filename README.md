@@ -116,6 +116,39 @@ python -m compileall -q app.py config.py extensions.py models routes services mi
 
 GitHub Actions runs the test suite and applies every migration to a fresh PostgreSQL 16 database on pushes to the configured branches and on pull requests to `main`.
 
+## Zero-cost Railway + Neon deployment
+
+The application can also run on Railway's Free plan with a separate Neon Free PostgreSQL database. This path avoids provisioning Render's paid resources.
+
+### Railway web service
+
+- Connect this repository to Railway and select the `chore/production-deployment` branch (or the production branch selected by the maintainer).
+- Use Python 3.13.18 and the Railpack builder.
+- Build command: `pip install -r requirements-prod.txt`.
+- Pre-deploy command: `flask --app app db upgrade && python seed.py`.
+- Start command: `gunicorn -c gunicorn.conf.py wsgi:app`.
+- Set `APP_ENV=production`, a random `SECRET_KEY` of at least 32 characters, `DATABASE_URL` to the Neon PostgreSQL connection string, and `RATELIMIT_STORAGE_URI=memory://`.
+- Add `GEMINI_API_KEY` only when AI entry is configured and the key is eligible for Google's free API tier. Never commit API keys or database credentials.
+- Generate a Railway public domain and verify `/healthz` returns `{"status":"ok"}`.
+
+### Neon database
+
+- Create a Neon project on the Free plan in a region close to the Railway service when possible.
+- Use the direct (non-pooled) PostgreSQL connection string for this single-worker deployment and configure it as Railway's `DATABASE_URL`.
+- Keep database credentials in Railway Variables, not in this repository or screenshots.
+- Neon Free currently documents 100 compute-hours, 1 GB database storage, and 5 GB public network transfer per project/month. Compute scales to zero after inactivity; check current quotas in the Neon console before relying on the service.
+
+### Free-tier constraints and safety
+
+- Railway Free is a $0 plan with no credit card required. Its current documentation lists $5 of monthly resource credits, one project, up to three services, and a 0.5 GB RAM limit per service. Free container services sleep after 5–10 minutes without outbound traffic and wake on request. If the included monthly credit is exhausted, services stop until the next cycle or an upgrade; do not upgrade for a zero-cost deployment.
+- The one-time Trial grant is separate from the permanent Free plan. Trial services stop when the 30-day period or trial credit ends; switch to Free manually. Trial-created Railway volumes have a separate data-retention warning. This deployment uses Neon for PostgreSQL rather than a Railway volume.
+- Before switching from Trial to Free, set the Railway service memory limit to no more than 512 MB and verify that the application stays healthy at that limit.
+- Neon Free quotas are separate from Railway credits. If Neon compute or transfer quotas are exhausted, database access may be suspended until the quota resets or the plan changes.
+- A free Gemini API tier may use submitted prompts and responses to improve Google's products. Do not send real or sensitive financial details through AI entry unless the applicable data terms are acceptable. Do not attach billing or buy credits for a zero-cost deployment.
+- Free tiers and quotas can change. Recheck the providers' official pricing pages before deployment or renewal.
+
+Official references: [Railway Free plan](https://docs.railway.com/pricing/free-plan), [Railway plans](https://docs.railway.com/pricing/plans), [Railway pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command), [Neon Free plan quotas](https://neon.com/docs/introduction/plans), [Gemini API pricing and data use](https://ai.google.dev/gemini-api/docs/pricing).
+
 ## Render deployment
 
 The root `render.yaml` defines a Render Blueprint with:
