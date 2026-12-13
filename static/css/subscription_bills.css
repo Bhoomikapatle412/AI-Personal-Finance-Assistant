@@ -971,3 +971,21 @@
     background-color: #116F58 !important;
     border-color: #116F58 !important;
 }
+
+/* Compact overview cards on small screens. */
+@media (max-width: 700px) {
+    .sb-overview-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-bottom: 13px;
+    }
+
+    .sb-overview-card {
+        min-height: 84px;
+        padding: 13px 15px;
+    }
+
+    .sb-overview-content strong {
+        font-size: 1.3rem;
+    }
+}
