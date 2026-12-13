@@ -24,6 +24,7 @@ from services.subscription_bill_service import (
     get_bill_payment_history,
     get_user_bill_payments,
     toggle_subscription_bill,
+    cancel_subscription_bill,
     delete_subscription_bill,
 )
 
@@ -89,6 +90,10 @@ def bill_to_dict(bill):
         ),
         "reminder_days": bill.reminder_days,
         "is_active": bill.is_active,
+        "cancelled_at": (
+            bill.cancelled_at.isoformat()
+            if bill.cancelled_at else None
+        ),
         "status": get_subscription_bill_status(bill),
         "created_at": (
             bill.created_at.isoformat()
@@ -500,6 +505,44 @@ def change_bill_status(bill_id):
                 if bill.is_active
                 else "Subscription or bill paused successfully."
             ),
+            "bill": bill_to_dict(bill)
+        }), 200
+
+    except ValueError as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+
+# ============================================================
+# CANCEL SUBSCRIPTION / END BILL
+# ============================================================
+
+@subscription_bills_bp.route(
+    "/<int:bill_id>/cancel",
+    methods=["PATCH"]
+)
+@login_required
+def cancel_bill(bill_id):
+    try:
+        bill = cancel_subscription_bill(current_user.id, bill_id)
+
+        if not bill:
+            return jsonify({
+                "success": False,
+                "error": "Subscription or bill not found."
+            }), 404
+
+        message = (
+            "Subscription cancelled successfully. Payment history has been preserved."
+            if bill.item_type == "subscription"
+            else "Bill schedule ended successfully. Payment history has been preserved."
+        )
+
+        return jsonify({
+            "success": True,
+            "message": message,
             "bill": bill_to_dict(bill)
         }), 200
 
