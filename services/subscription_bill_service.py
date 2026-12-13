@@ -1,6 +1,6 @@
 
 import calendar
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
 from sqlalchemy.exc import IntegrityError
@@ -401,6 +401,9 @@ def get_subscription_bill_status(bill, today=None):
     if today is None:
         today = date.today()
 
+    if bill.cancelled_at is not None:
+        return "cancelled"
+
     if bill.end_date and bill.next_due_date > bill.end_date:
         return "completed"
 
@@ -476,6 +479,9 @@ def record_bill_payment(
 
     if not bill:
         raise ValueError("Subscription or bill not found.")
+
+    if bill.cancelled_at is not None:
+        raise ValueError("Cannot record payment for a cancelled schedule.")
 
     if not bill.is_active:
         raise ValueError("Cannot record payment for a paused item.")
@@ -610,6 +616,9 @@ def toggle_subscription_bill(user_id, bill_id, is_active):
     if not isinstance(is_active, bool):
         raise ValueError("Invalid active status.")
 
+    if bill.cancelled_at is not None:
+        raise ValueError("A cancelled schedule cannot be resumed.")
+
     if is_active and bill.end_date:
         if bill.next_due_date > bill.end_date:
             raise ValueError("Cannot resume a completed billing schedule.")
@@ -620,6 +629,31 @@ def toggle_subscription_bill(user_id, bill_id, is_active):
         db.session.commit()
         return bill
 
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+# ============================================================
+# CANCEL SUBSCRIPTION / END BILL
+# ============================================================
+
+def cancel_subscription_bill(user_id, bill_id):
+    """Stop future billing while preserving schedule and payment history."""
+
+    bill = get_subscription_bill(user_id, bill_id)
+    if not bill:
+        return None
+
+    if bill.cancelled_at is not None:
+        return bill
+
+    bill.is_active = False
+    bill.cancelled_at = datetime.utcnow()
+
+    try:
+        db.session.commit()
+        return bill
     except Exception:
         db.session.rollback()
         raise
