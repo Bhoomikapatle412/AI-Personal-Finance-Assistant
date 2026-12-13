@@ -14,6 +14,11 @@ from services.subscription_bill_service import (
     create_subscription_bill,
     record_bill_payment,
     calculate_next_due_date,
+    cancel_subscription_bill,
+    get_subscription_bill_status,
+    get_upcoming_and_overdue_bills,
+    toggle_subscription_bill,
+    delete_subscription_bill,
 )
 
 
@@ -312,6 +317,68 @@ class TestSubscriptionBillService(unittest.TestCase):
         )
 
         self.assertEqual(next_date, date(2025, 2, 28))
+
+
+
+    # --------------------------------------------------------
+    # CANCELLATION AND HISTORY PRESERVATION
+    # --------------------------------------------------------
+
+    def test_cancellation_marks_schedule_and_stops_it(self):
+        cancelled = cancel_subscription_bill(self.user_id, self.bill.id)
+        self.assertFalse(cancelled.is_active)
+        self.assertIsNotNone(cancelled.cancelled_at)
+        self.assertEqual(get_subscription_bill_status(cancelled), "cancelled")
+
+    def test_cancelled_schedule_is_excluded_from_reminders(self):
+        before = get_upcoming_and_overdue_bills(self.user_id, today=self.start_date)
+        self.assertEqual(len(before), 1)
+
+        cancel_subscription_bill(self.user_id, self.bill.id)
+
+        after = get_upcoming_and_overdue_bills(self.user_id, today=self.start_date)
+        self.assertEqual(after, [])
+
+    def test_cancellation_preserves_payment_and_ledger_history(self):
+        payment = record_bill_payment(
+            user_id=self.user_id,
+            bill_id=self.bill.id,
+            amount="649.00",
+            payment_date=self.start_date,
+            payment_method=PaymentMethod.UPI,
+            due_date=self.start_date,
+        )
+        cancel_subscription_bill(self.user_id, self.bill.id)
+
+        self.assertEqual(BillPayment.query.count(), 1)
+        self.assertEqual(Ledger.query.count(), 1)
+        self.assertEqual(db.session.get(BillPayment, payment.id).ledger_id, Ledger.query.first().id)
+
+        with self.assertRaisesRegex(ValueError, "payment history"):
+            delete_subscription_bill(self.user_id, self.bill.id)
+
+    def test_cancelled_schedule_cannot_be_resumed(self):
+        cancel_subscription_bill(self.user_id, self.bill.id)
+        with self.assertRaisesRegex(ValueError, "cannot be resumed"):
+            toggle_subscription_bill(self.user_id, self.bill.id, True)
+
+    def test_cancelled_schedule_rejects_new_payments(self):
+        cancel_subscription_bill(self.user_id, self.bill.id)
+        with self.assertRaisesRegex(ValueError, "cancelled schedule"):
+            record_bill_payment(
+                user_id=self.user_id,
+                bill_id=self.bill.id,
+                amount="649.00",
+                payment_date=self.start_date,
+                payment_method=PaymentMethod.UPI,
+                due_date=self.start_date,
+            )
+
+    def test_cancellation_is_scoped_to_the_owning_user(self):
+        cancelled = cancel_subscription_bill(self.other_user_id, self.bill.id)
+        self.assertIsNone(cancelled)
+        self.assertTrue(self.bill.is_active)
+        self.assertIsNone(self.bill.cancelled_at)
 
 
 if __name__ == "__main__":
