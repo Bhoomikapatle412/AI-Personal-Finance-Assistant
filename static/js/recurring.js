@@ -43,10 +43,20 @@ function initializeEventListeners() {
 
     recurringForm.addEventListener("submit", handleFormSubmit);
 
-    document.getElementById("recurringSearch").addEventListener(
-        "input",
-        renderRecurringTransactions
-    );
+    const recurringSearch = document.getElementById("recurringSearch");
+    const clearRecurringSearch = document.getElementById("clearRecurringSearch");
+
+    recurringSearch.addEventListener("input", () => {
+        updateSearchClearButton();
+        renderRecurringTransactions();
+    });
+
+    clearRecurringSearch.addEventListener("click", () => {
+        recurringSearch.value = "";
+        updateSearchClearButton();
+        renderRecurringTransactions();
+        recurringSearch.focus();
+    });
 
     document.getElementById("statusFilter").addEventListener(
         "change",
@@ -315,11 +325,20 @@ function getFilteredTransactions() {
 }
 
 
+function updateSearchClearButton() {
+    const searchInput = document.getElementById("recurringSearch");
+    const clearButton = document.getElementById("clearRecurringSearch");
+
+    clearButton.hidden = !searchInput.value;
+}
+
+
 function clearFilters() {
     document.getElementById("recurringSearch").value = "";
     document.getElementById("statusFilter").value = "";
     document.getElementById("typeFilter").value = "";
 
+    updateSearchClearButton();
     renderRecurringTransactions();
 }
 

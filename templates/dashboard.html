@@ -45,17 +45,18 @@
 
             <div class="topbar-right">
 
+                {% set notification_count = spending_anomalies|length + recurring_payment_reminders|length %}
                 <div class="dashboard-notification-wrap">
                     <button type="button"
                             class="dashboard-notification-toggle"
                             id="dashboardNotificationToggle"
-                            aria-label="Open spending alerts"
+                            aria-label="Open notifications"
                             aria-controls="dashboardNotificationMenu"
                             aria-expanded="false">
                         <i class="bi bi-bell"></i>
-                        {% if spending_anomalies %}
+                        {% if notification_count %}
                         <span class="dashboard-notification-count">
-                            {{ 9 if spending_anomalies|length > 9 else spending_anomalies|length }}
+                            {{ 9 if notification_count > 9 else notification_count }}
                         </span>
                         {% endif %}
                     </button>
@@ -66,13 +67,48 @@
                          hidden>
                         <div class="dashboard-notification-menu-header">
                             <div>
-                                <strong>Spending alerts</strong>
-                                <span>Unusual activity from the last 90 days</span>
+                                <strong>Notifications</strong>
+                                <span>Recurring payment reminders and spending alerts</span>
                             </div>
-                            <span class="dashboard-notification-total">{{ spending_anomalies|length }}</span>
+                            <span class="dashboard-notification-total">{{ notification_count }}</span>
                         </div>
 
+                        {% if recurring_payment_reminders %}
+                        <div class="dashboard-notification-section-label">
+                            Recurring payments
+                        </div>
+                        <div class="dashboard-notification-list" role="list">
+                            {% for reminder in recurring_payment_reminders %}
+                            <article class="dashboard-notification-item" role="listitem">
+                                <span class="dashboard-notification-dot recurring-{{ reminder.status }}"></span>
+                                <a class="dashboard-notification-copy dashboard-notification-link"
+                                   href="{{ url_for('recurring.recurring_page') }}">
+                                    <div class="dashboard-notification-title">
+                                        <strong>{{ reminder.description }}</strong>
+                                        <span class="notification-severity recurring-status-{{ reminder.status }}">
+                                            {{ reminder.status_label }}
+                                        </span>
+                                    </div>
+                                    <div class="dashboard-notification-meta">
+                                        <strong>₹{{ "%.2f"|format(reminder.amount|float) }}</strong>
+                                        <span>{{ reminder.category }}</span>
+                                        <span>{{ reminder.next_due_date.strftime('%d %b %Y') }}</span>
+                                    </div>
+                                    <p>{{ reminder.timing_label }}. Review this schedule in Recurring.</p>
+                                </a>
+                            </article>
+                            {% endfor %}
+                        </div>
+                        <a class="dashboard-notification-footer"
+                           href="{{ url_for('recurring.recurring_page') }}">
+                            Review recurring schedules <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                        {% endif %}
+
                         {% if spending_anomalies %}
+                        <div class="dashboard-notification-section-label">
+                            Spending alerts
+                        </div>
                         <div class="dashboard-notification-list" role="list">
                             {% for anomaly in spending_anomalies %}
                             <article class="dashboard-notification-item" role="listitem">
@@ -102,16 +138,17 @@
                            href="{{ url_for('transactions.transactions') }}">
                             View transaction history <i class="bi bi-arrow-up-right"></i>
                         </a>
-                        {% else %}
+                        {% endif %}
+
+                        {% if not notification_count %}
                         <div class="dashboard-notification-empty">
                             <span><i class="bi bi-shield-check"></i></span>
                             <strong>You're all caught up</strong>
-                            <p>No unusual spending has been detected in your recent activity.</p>
+                            <p>No upcoming or overdue recurring payments or unusual spending alerts.</p>
                         </div>
                         {% endif %}
                     </div>
                 </div>
-
                 <span class="topbar-date">
                     <i class="bi bi-calendar3"></i>
                     <span id="currentDateLabel">Loading date...</span>

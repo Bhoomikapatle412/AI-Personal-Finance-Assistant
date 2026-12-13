@@ -285,6 +285,83 @@ def delete_recurring_transaction(user_id, recurring_id):
 
 
 # ---------------------------------------------------------
+# RECURRING PAYMENT REMINDERS
+# ---------------------------------------------------------
+
+def get_recurring_payment_reminders(
+    user_id,
+    today=None,
+    upcoming_days=3
+):
+    """
+    Return active schedules that are overdue, due today, or due
+    within the next upcoming_days. This function is read-only.
+    """
+
+    if today is None:
+        today = date.today()
+
+    cutoff_date = today + timedelta(days=upcoming_days)
+
+    schedules = (
+        RecurringTransaction.query
+        .filter(
+            RecurringTransaction.user_id == user_id,
+            RecurringTransaction.is_active.is_(True),
+            RecurringTransaction.next_due_date <= cutoff_date
+        )
+        .order_by(RecurringTransaction.next_due_date.asc())
+        .all()
+    )
+
+    reminders = []
+
+    for schedule in schedules:
+        # Do not remind for schedules whose final date has passed.
+        if schedule.end_date and schedule.next_due_date > schedule.end_date:
+            continue
+
+        days_until_due = (schedule.next_due_date - today).days
+
+        if days_until_due < 0:
+            status = "overdue"
+            status_label = "Overdue"
+            timing_label = (
+                f"Overdue by {abs(days_until_due)} "
+                f"{'day' if abs(days_until_due) == 1 else 'days'}"
+            )
+        elif days_until_due == 0:
+            status = "due_today"
+            status_label = "Due today"
+            timing_label = "Due today"
+        else:
+            status = "upcoming"
+            status_label = "Due soon"
+            timing_label = (
+                f"Due in {days_until_due} "
+                f"{'day' if days_until_due == 1 else 'days'}"
+            )
+
+        reminders.append({
+            "id": schedule.id,
+            "description": schedule.description,
+            "amount": schedule.amount,
+            "category": (
+                schedule.category.name
+                if schedule.category
+                else "Uncategorized"
+            ),
+            "next_due_date": schedule.next_due_date,
+            "days_until_due": days_until_due,
+            "status": status,
+            "status_label": status_label,
+            "timing_label": timing_label,
+        })
+
+    return reminders
+
+
+# ---------------------------------------------------------
 # PROCESS DUE RECURRING TRANSACTIONS
 # ---------------------------------------------------------
 

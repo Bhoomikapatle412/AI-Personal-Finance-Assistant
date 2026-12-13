@@ -789,3 +789,48 @@
         padding: 14px 18px;
     }
 }
+
+
+/* Clear only the search term without changing other active filters. */
+.recurring-search .form-control {
+    padding-right: 43px;
+}
+
+.recurring-search .form-control::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.recurring-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    z-index: 2;
+    display: inline-flex;
+    width: 27px;
+    height: 27px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #84918D;
+    font-size: 14px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color 160ms ease, background 160ms ease;
+}
+
+.recurring-search-clear:hover {
+    background: #EAF4EE;
+    color: #16866A;
+}
+
+.recurring-search-clear:focus-visible {
+    outline: 2px solid rgba(22, 134, 106, .5);
+    outline-offset: 2px;
+}
+
+.recurring-search-clear[hidden] {
+    display: none !important;
+}
