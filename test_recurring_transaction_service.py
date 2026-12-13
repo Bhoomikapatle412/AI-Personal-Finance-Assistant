@@ -407,6 +407,23 @@ class TestRecurringTransactionService(unittest.TestCase):
                 start_date=date(2026, 2, 1),
             )
 
+    def test_unchanged_start_date_does_not_reset_processed_schedule(self):
+        schedule = self.create_schedule()
+        schedule.last_generated_date = self.start_date
+        schedule.next_due_date = date(2026, 2, 1)
+        db.session.commit()
+
+        updated = update_recurring_transaction(
+            self.user_id,
+            schedule.id,
+            start_date=self.start_date,
+            description="Updated schedule details",
+        )
+
+        self.assertEqual(updated.description, "Updated schedule details")
+        self.assertEqual(updated.start_date, self.start_date)
+        self.assertEqual(updated.next_due_date, date(2026, 2, 1))
+
     def test_update_rejects_invalid_amount(self):
         schedule = self.create_schedule()
 
