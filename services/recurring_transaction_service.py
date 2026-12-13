@@ -189,8 +189,30 @@ def update_recurring_transaction(
         "frequency",
         "payment_method",
         "entry_type",
+        "start_date",
         "end_date",
     }
+
+    new_start_date = updates.get(
+        "start_date",
+        recurring_transaction.start_date
+    )
+    new_end_date = updates.get(
+        "end_date",
+        recurring_transaction.end_date
+    )
+
+    if "start_date" in updates:
+        if not isinstance(new_start_date, date):
+            raise ValueError("Start date is required.")
+
+        if recurring_transaction.last_generated_date is not None:
+            raise ValueError(
+                "Start date cannot be changed after a transaction has been generated."
+            )
+
+    if new_end_date and new_end_date < new_start_date:
+        raise ValueError("End date cannot be before start date.")
 
     for field, value in updates.items():
 
@@ -221,12 +243,17 @@ def update_recurring_transaction(
             value = value.strip() if value else None
 
         elif field == "end_date":
-            if value and value < recurring_transaction.start_date:
+            if value and value < new_start_date:
                 raise ValueError(
                     "End date cannot be before start date."
                 )
 
         setattr(recurring_transaction, field, value)
+
+    # Before the first ledger entry is generated, changing the start date
+    # also changes the first upcoming occurrence.
+    if "start_date" in updates:
+        recurring_transaction.next_due_date = new_start_date
 
     db.session.commit()
 
