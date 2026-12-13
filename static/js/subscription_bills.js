@@ -4,6 +4,7 @@
 const API_BASE = "/subscription-bills";
 
 let billsCache = [];
+let billsLoadFailed = false;
 
 let billModal;
 let paymentModal;
@@ -219,21 +220,16 @@ async function loadBills() {
     `;
 
     try {
-        const typeFilter = getElement("typeFilter").value;
-
-        const url = typeFilter !== "all"
-            ? `${API_BASE}/?item_type=${encodeURIComponent(typeFilter)}`
-            : `${API_BASE}/`;
-
-        const result = await apiRequest(url);
+        const result = await apiRequest(`${API_BASE}/`);
 
         billsCache = result.bills || [];
+        billsLoadFailed = false;
 
         renderBills();
-        updateItemsMeta();
 
     } catch (error) {
         billsCache = [];
+        billsLoadFailed = true;
 
         container.innerHTML = `
             <div class="sb-empty-state">
@@ -242,6 +238,7 @@ async function loadBills() {
         `;
 
         updateItemsMeta();
+        updateOverviewCards();
     }
 }
 
@@ -256,6 +253,7 @@ function getFilteredBills() {
     ).trim().toLowerCase();
 
     const statusFilter = getElement("statusFilter").value;
+    const typeFilter = getElement("typeFilter").value;
 
     return billsCache.filter(bill => {
         const searchableText = [
@@ -268,6 +266,9 @@ function getFilteredBills() {
 
         const matchesSearch =
             !searchTerm || searchableText.includes(searchTerm);
+
+        const matchesType =
+            typeFilter === "all" || bill.item_type === typeFilter;
 
         const active = isBillActive(bill);
 
@@ -284,7 +285,7 @@ function getFilteredBills() {
             matchesStatus = active && bill.status === statusFilter;
         }
 
-        return matchesSearch && matchesStatus;
+        return matchesSearch && matchesType && matchesStatus;
     });
 }
 
@@ -301,6 +302,63 @@ function updateItemsMeta() {
 }
 
 
+function updateOverviewCards() {
+    const subscriptionCount = getElement("overviewSubscriptionsCount");
+    const billsCount = getElement("overviewBillsCount");
+    const attentionCount = getElement("overviewAttentionCount");
+
+    if (billsLoadFailed) {
+        subscriptionCount.textContent = "—";
+        billsCount.textContent = "—";
+        attentionCount.textContent = "—";
+        getElement("overviewSubscriptionsNote").textContent = "Unable to load schedules";
+        getElement("overviewBillsNote").textContent = "Unable to load schedules";
+        getElement("overviewAttentionNote").textContent = "Check your connection and refresh";
+        return;
+    }
+
+    const activeBills = billsCache.filter(isBillActive);
+    const subscriptions = activeBills.filter(
+        bill => bill.item_type === "subscription"
+    );
+    const bills = activeBills.filter(
+        bill => bill.item_type === "bill"
+    );
+    const overdueCount = activeBills.filter(
+        bill => bill.status === "overdue"
+    ).length;
+    const dueSoonCount = activeBills.filter(
+        bill => bill.status === "due_soon"
+    ).length;
+
+    subscriptionCount.textContent = subscriptions.length;
+    billsCount.textContent = bills.length;
+    attentionCount.textContent = overdueCount + dueSoonCount;
+
+    getElement("overviewSubscriptionsNote").textContent =
+        subscriptions.length === 1 ? "1 active service" : "Active services";
+    getElement("overviewBillsNote").textContent =
+        bills.length === 1 ? "1 active bill schedule" : "Active bill schedules";
+
+    const attentionParts = [];
+    if (overdueCount) {
+        attentionParts.push(
+            `${overdueCount} overdue`
+        );
+    }
+    if (dueSoonCount) {
+        attentionParts.push(
+            `${dueSoonCount} due soon`
+        );
+    }
+
+    getElement("overviewAttentionNote").textContent =
+        attentionParts.length
+            ? attentionParts.join(" · ")
+            : "No payments need attention";
+}
+
+
 // ======================================================
 // RENDER SCHEDULE CARDS
 // ======================================================
@@ -310,6 +368,7 @@ function renderBills() {
     const filteredBills = getFilteredBills();
 
     updateItemsMeta();
+    updateOverviewCards();
 
     if (!filteredBills.length) {
         const hasBills = billsCache.length > 0;
@@ -1171,7 +1230,7 @@ function initializeSubscriptionBillsPage() {
 
     getElement("typeFilter").addEventListener(
         "change",
-        loadBills
+        renderBills
     );
 
     getElement("statusFilter").addEventListener(
