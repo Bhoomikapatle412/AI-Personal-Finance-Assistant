@@ -639,12 +639,16 @@ async function handleFormSubmit(event) {
         merchant:
             document.getElementById("merchant").value.trim() || null,
 
-        start_date:
-            document.getElementById("start_date").value,
-
         end_date:
             document.getElementById("end_date").value || null
     };
+
+    // Do not submit a locked start date for schedules that have already
+    // generated a transaction. Other schedule details remain editable.
+    const startDateInput = document.getElementById("start_date");
+    if (!startDateInput.disabled) {
+        payload.start_date = startDateInput.value;
+    }
 
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
