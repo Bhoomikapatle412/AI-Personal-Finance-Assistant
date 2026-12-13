@@ -374,6 +374,23 @@ class TestSubscriptionBillService(unittest.TestCase):
                 due_date=self.start_date,
             )
 
+
+    def test_ending_a_bill_uses_ended_status(self):
+        bill = create_subscription_bill(
+            user_id=self.user_id,
+            category_id=self.category_id,
+            name="Test Electricity Bill",
+            item_type="bill",
+            expected_amount="250.00",
+            frequency="monthly",
+            start_date=self.start_date,
+        )
+
+        cancel_subscription_bill(self.user_id, bill.id)
+
+        self.assertEqual(get_subscription_bill_status(bill), "ended")
+        self.assertFalse(bill.is_active)
+
     def test_cancellation_is_scoped_to_the_owning_user(self):
         cancelled = cancel_subscription_bill(self.other_user_id, self.bill.id)
         self.assertIsNone(cancelled)
