@@ -13,6 +13,7 @@ from services.transaction_service import (
 )
 
 from services.anomaly_detection_service import get_user_anomalies
+from services.recurring_transaction_service import get_recurring_payment_reminders
 
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -31,6 +32,10 @@ def dashboard():
     financial_insights = get_financial_insights(current_user.id)
 
     spending_anomalies = get_user_anomalies(current_user.id)
+    recurring_payment_reminders = get_recurring_payment_reminders(
+        current_user.id,
+        today=today
+    )
 
     previous_month_date = today.replace(day=1) - timedelta(days=1)
     previous_month_label = previous_month_date.strftime("%b %Y")
@@ -46,6 +51,7 @@ def dashboard():
         month_comparison=month_comparison,
         financial_insights=financial_insights,
         spending_anomalies=spending_anomalies,
+        recurring_payment_reminders=recurring_payment_reminders,
         previous_month_label=previous_month_label,
         current_month_label=current_month_label
     )

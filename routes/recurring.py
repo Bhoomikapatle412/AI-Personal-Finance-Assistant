@@ -133,9 +133,61 @@ def recurring_page():
         )
     ).order_by(Category.name.asc()).all()
 
+    category_group_order = [
+        ("Daily living", [
+            "Food", "Groceries", "Shopping", "Entertainment",
+            "Healthcare", "Education", "Personal Care"
+        ]),
+        ("Home & bills", [
+            "Rent & Housing", "Utilities", "Recharge",
+            "Internet & Broadband", "Subscriptions", "Insurance",
+            "Loan & EMI"
+        ]),
+        ("Travel & transport", [
+            "Travel", "Fuel & Transport"
+        ]),
+        ("Income", [
+            "Income", "Salary", "Freelance Income", "Business Income",
+            "Rental Income", "Investment Returns", "Other Income"
+        ]),
+        ("Savings & transfers", [
+            "Savings", "Transfer"
+        ])
+    ]
+
+    grouped_categories = []
+    assigned_ids = set()
+
+    for group_label, category_names in category_group_order:
+        group_categories = [
+            category for category in categories
+            if category.name in category_names
+        ]
+
+        if group_categories:
+            grouped_categories.append({
+                "label": group_label,
+                "categories": group_categories
+            })
+            assigned_ids.update(
+                category.id for category in group_categories
+            )
+
+    other_categories = [
+        category for category in categories
+        if category.id not in assigned_ids
+    ]
+
+    if other_categories:
+        grouped_categories.append({
+            "label": "Other categories",
+            "categories": other_categories
+        })
+
     return render_template(
         "recurring.html",
         categories=categories,
+        category_groups=grouped_categories,
         entry_types=list(EntryType),
         payment_methods=list(PaymentMethod)
     )
@@ -288,6 +340,12 @@ def update_recurring(recurring_id):
                 PaymentMethod,
                 data["payment_method"],
                 "payment method"
+            )
+
+        if "start_date" in data:
+            updates["start_date"] = parse_date(
+                data["start_date"],
+                "start date"
             )
 
         if "end_date" in data:

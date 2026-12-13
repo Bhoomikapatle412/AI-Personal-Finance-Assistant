@@ -1,7 +1,7 @@
 
 import unittest
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from app import create_app
@@ -19,6 +19,7 @@ from services.recurring_transaction_service import (
     toggle_recurring_transaction,
     delete_recurring_transaction,
     process_due_recurring_transactions,
+    get_recurring_payment_reminders,
 )
 
 
@@ -376,6 +377,53 @@ class TestRecurringTransactionService(unittest.TestCase):
         self.assertEqual(updated.frequency, "weekly")
         self.assertEqual(updated.merchant, "Updated Merchant")
 
+    def test_update_start_date_resets_next_due_date_before_first_generation(self):
+        schedule = self.create_schedule(
+            start_date=date(2026, 1, 1),
+        )
+        new_start_date = date(2026, 2, 15)
+
+        updated = update_recurring_transaction(
+            self.user_id,
+            schedule.id,
+            start_date=new_start_date,
+        )
+
+        self.assertEqual(updated.start_date, new_start_date)
+        self.assertEqual(updated.next_due_date, new_start_date)
+
+    def test_update_rejects_start_date_after_transaction_generated(self):
+        schedule = self.create_schedule()
+        schedule.last_generated_date = self.start_date
+        db.session.commit()
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Start date cannot be changed after a transaction has been generated",
+        ):
+            update_recurring_transaction(
+                self.user_id,
+                schedule.id,
+                start_date=date(2026, 2, 1),
+            )
+
+    def test_unchanged_start_date_does_not_reset_processed_schedule(self):
+        schedule = self.create_schedule()
+        schedule.last_generated_date = self.start_date
+        schedule.next_due_date = date(2026, 2, 1)
+        db.session.commit()
+
+        updated = update_recurring_transaction(
+            self.user_id,
+            schedule.id,
+            start_date=self.start_date,
+            description="Updated schedule details",
+        )
+
+        self.assertEqual(updated.description, "Updated schedule details")
+        self.assertEqual(updated.start_date, self.start_date)
+        self.assertEqual(updated.next_due_date, date(2026, 2, 1))
+
     def test_update_rejects_invalid_amount(self):
         schedule = self.create_schedule()
 
@@ -517,6 +565,93 @@ class TestRecurringTransactionService(unittest.TestCase):
 
         self.assertIsNotNone(
             db.session.get(RecurringTransaction, schedule.id)
+        )
+
+    # --------------------------------------------------------
+    # RECURRING PAYMENT REMINDERS
+    # --------------------------------------------------------
+
+    def test_reminders_include_overdue_today_and_next_three_days(self):
+        today = date(2026, 12, 13)
+
+        overdue = self.create_schedule(
+            start_date=today - timedelta(days=2),
+            description="Overdue rent",
+        )
+        due_today = self.create_schedule(
+            start_date=today,
+            description="Due today bill",
+        )
+        upcoming = self.create_schedule(
+            start_date=today + timedelta(days=3),
+            description="Upcoming internet",
+        )
+        outside_window = self.create_schedule(
+            start_date=today + timedelta(days=4),
+            description="Later bill",
+        )
+        paused = self.create_schedule(
+            start_date=today + timedelta(days=1),
+            description="Paused bill",
+        )
+        toggle_recurring_transaction(
+            self.user_id,
+            paused.id,
+            False,
+        )
+
+        reminders = get_recurring_payment_reminders(
+            self.user_id,
+            today=today,
+        )
+
+        reminder_by_id = {item["id"]: item for item in reminders}
+
+        self.assertEqual(
+            set(reminder_by_id),
+            {overdue.id, due_today.id, upcoming.id},
+        )
+        self.assertEqual(reminder_by_id[overdue.id]["status"], "overdue")
+        self.assertEqual(
+            reminder_by_id[overdue.id]["timing_label"],
+            "Overdue by 2 days",
+        )
+        self.assertEqual(
+            reminder_by_id[due_today.id]["status"],
+            "due_today",
+        )
+        self.assertEqual(
+            reminder_by_id[upcoming.id]["status"],
+            "upcoming",
+        )
+        self.assertEqual(
+            reminder_by_id[upcoming.id]["timing_label"],
+            "Due in 3 days",
+        )
+        self.assertNotIn(outside_window.id, reminder_by_id)
+        self.assertNotIn(paused.id, reminder_by_id)
+
+    def test_reminders_are_scoped_to_the_current_user(self):
+        today = date(2026, 12, 13)
+
+        own_schedule = self.create_schedule(
+            start_date=today + timedelta(days=1),
+            description="My upcoming bill",
+        )
+        self.create_schedule(
+            user_id=self.other_user_id,
+            start_date=today + timedelta(days=1),
+            description="Other user's upcoming bill",
+        )
+
+        reminders = get_recurring_payment_reminders(
+            self.user_id,
+            today=today,
+        )
+
+        self.assertEqual(
+            [item["id"] for item in reminders],
+            [own_schedule.id],
         )
 
     # --------------------------------------------------------

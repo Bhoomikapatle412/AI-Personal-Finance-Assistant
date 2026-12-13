@@ -140,6 +140,17 @@
                     placeholder="Search by description or merchant..."
                     aria-label="Search recurring transactions"
                 >
+
+                <button
+                    type="button"
+                    class="recurring-search-clear"
+                    id="clearRecurringSearch"
+                    aria-label="Clear search"
+                    title="Clear search"
+                    hidden
+                >
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                </button>
             </div>
 
             <div class="recurring-filters">
@@ -386,11 +397,14 @@
                                     Select Category
                                 </option>
 
-                                {% for category in categories %}
-                                <option value="{{ category.id }}">
-                                    {{ category.icon or '' }}
-                                    {{ category.name }}
-                                </option>
+                                {% for group in category_groups %}
+                                <optgroup label="{{ group.label }}">
+                                    {% for category in group.categories %}
+                                    <option value="{{ category.id }}">
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
                                 {% endfor %}
 
                             </select>
@@ -467,6 +481,10 @@
                                 id="start_date"
                                 required
                             >
+
+                            <small class="form-help" id="startDateHelp">
+                                The start date can be changed until the first transaction is generated.
+                            </small>
 
                         </div>
 
