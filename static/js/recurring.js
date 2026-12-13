@@ -537,6 +537,12 @@ function resetForm() {
 
     startDate.disabled = false;
 
+    const startDateHelp = document.getElementById("startDateHelp");
+    if (startDateHelp) {
+        startDateHelp.textContent =
+            "The start date can be changed until the first transaction is generated.";
+    }
+
     setDefaultStartDate();
 }
 
@@ -572,11 +578,18 @@ function editRecurring(id) {
     document.getElementById("frequency").value =
         item.frequency || "monthly";
 
-    document.getElementById("start_date").value =
-        item.start_date || "";
+    const startDateInput = document.getElementById("start_date");
+    const startDateHelp = document.getElementById("startDateHelp");
+    const startDateLocked = Boolean(item.last_generated_date);
 
-    // The current update API does not support changing start_date.
-    document.getElementById("start_date").disabled = true;
+    startDateInput.value = item.start_date || "";
+    startDateInput.disabled = startDateLocked;
+
+    if (startDateHelp) {
+        startDateHelp.textContent = startDateLocked
+            ? "The start date is locked because this schedule has already generated a transaction."
+            : "You can change the start date until the first transaction is generated.";
+    }
 
     document.getElementById("payment_method").value =
         item.payment_method || "";
@@ -626,15 +639,12 @@ async function handleFormSubmit(event) {
         merchant:
             document.getElementById("merchant").value.trim() || null,
 
+        start_date:
+            document.getElementById("start_date").value,
+
         end_date:
             document.getElementById("end_date").value || null
     };
-
-    // Start date is required for creating a new schedule.
-    // The existing update API does not support changing it.
-    if (!recurringId) {
-        payload.start_date = document.getElementById("start_date").value;
-    }
 
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
